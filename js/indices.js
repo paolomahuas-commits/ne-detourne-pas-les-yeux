@@ -50,8 +50,8 @@ const LISTE=[
   ['antre',/tenir/,'Deux issues, deux fins. Élise vous a dit laquelle les libère tous.','Pour rester, maintenez {ye} et ne rouvrez les yeux sous aucun prétexte. Pour partir, courez vers la galerie du fond.']];
 export class Indices{
   constructor(G){this.G=G;this.temps={};this.niv={};this.cle='';this.att=0}
-  // un nouvel objectif ou un objet trouvé remet le compteur à zéro ; une capture, non
-  maj(dt){const G=this.G,E=G.etat,J=G.J;if(!G.but||G.nomZ==='menu'||G.nomZ==='aube'||G.enVoyage||G.enCapture)return;const p=Object.keys(E).length,c=G.nomZ+'|'+G.but+'|'+p;if(c!==this.cle){this.cle=c;this.att=0}const t=this.temps[c]=(this.temps[c]||0)+dt,n=this.niv[c]||0,o=G.opt.indices;this.att-=dt;
+  // un nouvel objectif ou un objet trouvé remet le compteur à zéro ; une capture ou une étoile filante, non
+  maj(dt){const G=this.G,E=G.etat,J=G.J;if(!G.but||G.nomZ==='menu'||G.nomZ==='aube'||G.enVoyage||G.enCapture)return;const p=Object.keys(E).filter(k=>k!=='voeu').length,c=G.nomZ+'|'+G.but+'|'+p;if(c!==this.cle){this.cle=c;this.att=0}const t=this.temps[c]=(this.temps[c]||0)+dt,n=this.niv[c]||0,o=G.opt.indices;this.att-=dt;
     if(!this.dit&&t>150&&o&&this.calme()){this.dit=true;G.ui.aide('H','demander un indice si vous êtes bloqué',8)}
     if(!o||n>2||this.att>0)return;if(t>o*60*(1+n*.5)&&this.calme())this.donne(n+1)}
   calme(){const G=this.G,J=G.J,C=G.Z.col;return!J.cacheE&&!J.fige&&J.yeux<.2&&!G._dit&&!G._dits.length&&G.peur<.5&&(!C||C.etat==='absent'||C.dist()>9&&C.etat!=='poursuite')}

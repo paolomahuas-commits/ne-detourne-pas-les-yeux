@@ -14,13 +14,16 @@ Jeu d'horreur 3D à la première personne. Site statique, modules ES sans compil
 - `js/zones/` : `route`, `place`, `maison`, `eglise`, `crypte`, `foret`, `antre` (contient aussi l'épilogue `aube`) et `menu`.
 - `assets/` : `models` (GLB), `tex` (couleur `_c`, relief `_n`, rugosité et occlusion `_a`), `snd` (MP3), `polices`.
 - `outils/` : générateurs Python (Blender et numpy) des personnages, de la nature, des sons et des premières textures. Attention : `textures.py` écraserait les textures photographiques actuelles.
-- `tests/` : `verif.js` (vérification complète) et `robot.js` (joueur automatique).
+- `js/dessins.js` : dessins d'enfants et pages manuscrites ; les mêmes servent dans le décor (`feuille`, `livre`) et à l'écran de lecture (`dessin` dans `G.lit`).
+- `tests/` : `verif.js` (vérification complète), `rendu.js` (textes enfouis, blocages d'image) et `robot.js` (joueur automatique).
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` : installation et mode hors ligne, activés seulement sur github.io.
 
 ## Fonctionnement
 - Le scénario s'écrit en coroutines pilotées par le temps du jeu : `await G.attend(s)`, `await G.jusqua(condition)`, résolues dans `G.pas(dt)`. La simulation est donc reproductible sans affichage.
 - Points de reprise : `G.sauve(zone, etape)`. Une zone reçoit son étape dans `demarre(etape)` et doit savoir reprendre à chacune.
-- Capture : `G.capture()` puis `Collecteur.bondit()`, qui ancre ses yeux à la hauteur de ceux du joueur. Si le joueur est caché, il est d'abord tiré hors de l'armoire.
+- Capture : `G.crie()` n'affiche plus que le Collecteur (calque 5) sur un fond noir, puis `Collecteur.bondit()` ancre ses yeux à la hauteur de ceux du joueur. Aucun décor n'apparaît, quel que soit l'endroit.
+- Délai de réaction : le Collecteur se fige et crie avant de courir (`repere()`, 1,35 s au moins). S'il a vu le joueur entrer dans une cachette, celui-ci a 2,5 s pour ressortir ; à la sortie, le Collecteur recule (`surprend()`).
+- Lumières : leur nombre et celui des ombres ne changent jamais en cours de jeu (on règle l'intensité, on ne retire rien). Sinon tous les matériaux sont recompilés et l'image se fige. `Moteur.chauffe()` affiche une fois tout le lieu pendant l'écran noir.
 - Difficulté : elle s'adoucit d'elle-même après plusieurs captures (`G.aise()`).
 - Les polices sont attendues avant la construction des décors, car des textes sont peints dans les textures.
 
@@ -29,6 +32,8 @@ Jeu d'horreur 3D à la première personne. Site statique, modules ES sans compil
 
 ## Vérification après chaque modification
 `node tests/verif.js` (nécessite Node et Playwright avec Chromium) : démarre un serveur local, joue une partie complète vers chacune des deux fins, avec de vraies captures. Doit finir par « Tout est bon ».
+
+`node tests/rendu.js` contrôle chaque chapitre : textes peints visibles et aucun matériau recompilé en cours de jeu. Doit finir par « Rendu correct ».
 
 Un essai plus court se fait avec `tests/robot.js`, décrit en tête du fichier.
 

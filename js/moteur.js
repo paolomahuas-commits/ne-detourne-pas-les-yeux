@@ -99,7 +99,7 @@ export class Moteur{
       void main(){vec3 P=vp(u);float D=-P.z;if(D>38.){gl_FragColor=vec4(1.);return;}vec3 X=vp(u+vec2(p.x,0.))-P,X2=P-vp(u-vec2(p.x,0.)),Y=vp(u+vec2(0.,p.y))-P,Y2=P-vp(u-vec2(0.,p.y));vec3 N=normalize(cross(abs(X.z)<abs(X2.z)?X:X2,abs(Y.z)<abs(Y2.z)?Y:Y2));
        float an=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283,o=0.;for(int i=0;i<12;i++){float k=(float(i)+.5)/12.,a=an+float(i)*2.4;vec2 q=u+vec2(cos(a),sin(a)*asp)*sqrt(k)*.55*.5/max(D,.5);vec3 S=vp(q)-P;float l=length(S);o+=max(0.,dot(S/max(l,.001),N)-.12)*smoothstep(.75,.08,l);}
        gl_FragColor=vec4(vec3(clamp(1.-o/12.*2.3,0.,1.)),1.);}`,{z:{value:null},p:{value:new T.Vector2()},ip:{value:new T.Matrix4()},nr:{value:.1},fr:{value:400},asp:{value:1.7}});
-    this.mFin=sm(`uniform sampler2D t,b,ao;uniform vec2 res;uniform float T_,pau,peur,noir,vig,flou,sat,rouge,expo,lumi,aoF,bF;
+    this.mFin=sm(`uniform sampler2D t,b,ao;uniform vec2 res;uniform float T_,pau,peur,noir,vig,flou,sat,rouge,expo,lumi,aoF,bF,pur;
       float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       vec3 aces(vec3 v){mat3 a=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),c=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);v=a*v;v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081);return clamp(c*v,0.,1.);}
@@ -107,11 +107,11 @@ export class Moteur{
        if(flou>.01){k=vec3(0.);float w=0.;for(int i=0;i<14;i++){float a=float(i)*2.4,r=sqrt(float(i)/14.)*flou*.012;k+=texture2D(t,q+vec2(cos(a),sin(a)*res.x/res.y)*r).rgb;w+=1.;}k/=w;}else k=vec3(texture2D(t,q+e).r,texture2D(t,q).g,texture2D(t,q-e).b);
        if(aoF>0.){float o=0.;vec2 px=2./res;for(int y=0;y<4;y++)for(int x=0;x<4;x++)o+=texture2D(ao,q+(vec2(x,y)-1.5)*px).r;k*=mix(1.,o/16.,aoF);}
        k+=texture2D(b,q).rgb*bF;k*=expo*lumi;k=aces(k*1.55);
-       float l=dot(k,vec3(.2126,.7152,.0722));k=mix(vec3(l),k,sat*.92);k=mix(k,k*vec3(.90,1.,1.10)+vec3(.0,.002,.006),(1.-smoothstep(0.,.4,l))*.75);k=mix(k,vec3(l*1.1,l*.12,l*.08),rouge);
+       float l=dot(k,vec3(.2126,.7152,.0722));k=mix(vec3(l),k,sat*.92);k=mix(k,k*vec3(.90,1.,1.10)+vec3(.0,.002,.006),(1.-smoothstep(0.,.4,l))*.75*(1.-pur));k=max(k-pur*.0016,0.);k=mix(k,vec3(l*1.1,l*.12,l*.08),rouge);
        k=pow(k,vec3(1./2.2));k*=1.-smoothstep(.30,.98,length(c*vec2(1.05,.98)))*(.62+vig*.7);
-       float g=h(gl_FragCoord.xy+fract(T_*7.13)*311.)-.5;k+=g*(.045+peur*.05)*(1.1-l);
+       float g=h(gl_FragCoord.xy+fract(T_*7.13)*311.)-.5;k+=g*(.045+peur*.05)*(1.1-l)*mix(1.,smoothstep(.004,.05,l),pur);
        if(pau>.001){float w=.5-.5*pau;float cy=abs(q.y-.5+.03*(1.-pau))+.16*pau*c.x*c.x*4.*(1.-pau*.6);float li=smoothstep(w+.015,w-.07*(1.2-pau),cy);vec3 f=vec3(.020,.004,.004)*(.5+n2(c*vec2(5.,4.)+T_*.35)*1.1+.8*n2(c*22.+T_))*(1.-dot(c,c)*1.6);k=mix(f+g*.02,k,li*(1.-smoothstep(.93,1.,pau)));}
-       gl_FragColor=vec4(k*noir,1.);}`,{t:{value:null},b:{value:null},ao:{value:null},res:{value:new T.Vector2()},T_:{value:0},pau:{value:0},peur:{value:0},noir:{value:1},vig:{value:0},flou:{value:0},sat:{value:1},rouge:{value:0},expo:{value:1},lumi:{value:1},aoF:{value:0},bF:{value:.16}});
+       gl_FragColor=vec4(k*noir,1.);}`,{t:{value:null},b:{value:null},ao:{value:null},res:{value:new T.Vector2()},T_:{value:0},pau:{value:0},peur:{value:0},noir:{value:1},vig:{value:0},flou:{value:0},sat:{value:1},rouge:{value:0},expo:{value:1},lumi:{value:1},aoF:{value:0},bF:{value:.16},pur:{value:0}});
     this.env=this.environnement()}
   environnement(){const s=new T.Scene(),b=(c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);s.add(m)};b(new T.Color(.02,.03,.05),0,0,0,20,12,20);b(new T.Color(.9,1.15,1.6),-6,4.5,-5,3,2.5,.1);b(new T.Color(.5,.35,.2),6,1.5,5,1.2,1.6,.1);b(new T.Color(.12,.16,.24),0,5.8,0,9,.1,9);
     const p=new T.PMREMGenerator(this.R),t=p.fromScene(s,.05).texture;p.dispose();return t}
@@ -119,11 +119,13 @@ export class Moteur{
     for(const r of [this.rt,...(this.ch||[]),...(this.up||[]),this.ra])r?.dispose();const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false};
     this.rt=new T.WebGLRenderTarget(W,H,{...o,samples:q.msaa,depthTexture:q.ao?new T.DepthTexture(W,H,T.UnsignedIntType):null});this.ch=[];this.up=[];for(let i=0,a=W>>1,b=H>>1;i<q.bloom+1;i++,a>>=1,b>>=1){this.ch.push(new T.WebGLRenderTarget(Math.max(2,a),Math.max(2,b),{...o,depthBuffer:false}));if(i<q.bloom)this.up.push(new T.WebGLRenderTarget(Math.max(2,a),Math.max(2,b),{...o,depthBuffer:false}))}
     this.ra=q.ao?new T.WebGLRenderTarget(W>>1,H>>1,{depthBuffer:false}):null}
+  // affiche une fois tout ce que le lieu contient, même ce qui est encore caché : sans cela, l'image se figerait plusieurs secondes à la première apparition
+  chauffe(scene){const R=this.R,V=[],F=[];scene.traverse(o=>{if(!o.visible){V.push(o);o.visible=true}if((o.isMesh||o.isPoints)&&o.frustumCulled)F.push(o)});R.compile(scene,this.cam);R.setRenderTarget(this.rt);R.clear();R.render(scene,this.cam);for(const o of F)o.frustumCulled=false;R.shadowMap.autoUpdate=false;R.render(scene,this.cam);R.shadowMap.autoUpdate=true;for(const o of F)o.frustumCulled=true;for(const o of V)o.visible=false;scene.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});R.setRenderTarget(null)}
   passe(m,rt){this.quad.material=m;this.R.setRenderTarget(rt);this.R.render(this.qs,this.qc)}
   rendre(scene,t){const R=this.R,f=this.fx;R.info.reset();const F=this.mFin.uniforms;
     if(f.noir>.003){R.setRenderTarget(this.rt);R.clear();R.render(scene,this.cam)}
     const b=this.mBas.uniforms;let src=this.rt;this.ch.forEach((c,i)=>{b.t.value=src.texture;b.p.value.set(1/src.width,1/src.height);b.s.value=i?0:.55;this.passe(this.mBas,c);src=c});
     const h=this.mHaut.uniforms;for(let i=this.up.length-1;i>=0;i--){h.t.value=src.texture;h.b.value=this.ch[i].texture;h.p.value.set(.5/src.width,.5/src.height);this.passe(this.mHaut,this.up[i]);src=this.up[i]}
     if(this.ra){const a=this.mAO.uniforms;a.z.value=this.rt.depthTexture;a.p.value.set(1/this.W,1/this.H);a.ip.value.copy(this.cam.projectionMatrixInverse);a.nr.value=this.cam.near;a.fr.value=this.cam.far;a.asp.value=this.W/this.H;this.passe(this.mAO,this.ra);F.ao.value=this.ra.texture}
-    F.aoF.value=this.ra?.85:0;F.t.value=this.rt.texture;F.b.value=src.texture;F.res.value.set(this.W,this.H);F.T_.value=t%97;F.pau.value=f.paupiere;F.peur.value=f.peur;F.noir.value=f.noir;F.vig.value=f.vignette;F.flou.value=f.flou;F.sat.value=f.satur;F.rouge.value=f.rouge;F.expo.value=f.expo;F.lumi.value=f.lumi;this.passe(this.mFin,null)}
+    F.aoF.value=this.ra?.85:0;F.t.value=this.rt.texture;F.b.value=src.texture;F.res.value.set(this.W,this.H);F.T_.value=t%97;F.pau.value=f.paupiere;F.peur.value=f.peur;F.noir.value=f.noir;F.vig.value=f.vignette;F.flou.value=f.flou;F.sat.value=f.satur;F.rouge.value=f.rouge;F.expo.value=f.expo;F.lumi.value=f.lumi;F.pur.value=f.pur||0;this.passe(this.mFin,null)}
 }

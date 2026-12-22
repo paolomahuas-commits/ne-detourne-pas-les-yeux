@@ -17,12 +17,17 @@ Jeu d'horreur 3D à la première personne. Site statique, modules ES sans compil
 - `js/touches.js` : touches personnalisables ; le jeu ne manipule que les codes d'origine (`canon`).
 - `js/manette.js` : manette ; `BOUTONS` donne le bouton d'origine de chaque action, `opt.boutons` ceux que le joueur a choisis.
 - `js/indices.js` : indices par objectif, empreintes lumineuses et temps de blocage.
+- `js/duo.js` : partie à deux (synchronisation, captures, délivrance, Collecteur qui choisit sa proie). `G.duo` est nul quand on joue seul.
+- `js/reseau.js` : liaison directe WebRTC, avec PeerJS pour la mise en relation, et secours par échange de textes.
+- `js/salon.js` : création d'une partie, code, lien d'invitation, choix du personnage, reconnexion.
+- `js/partenaire.js` : personnage de l'autre joueur (modèles `heros_adrien` et `heros_lucie`, lampe, statue de neige).
+- `js/dialogues_duo.js` : répliques, textes et fins propres à la partie à deux.
 - `js/son.js` : effets spatialisés, boucles, réverbération par lieu.
 - `js/zones/` : `route`, `place`, `maison`, `eglise`, `crypte`, `foret`, `antre` (contient aussi l'épilogue `aube`) et `menu`.
 - `assets/` : `models` (GLB), `tex` (couleur `_c`, relief `_n`, rugosité et occlusion `_a`), `snd` (MP3), `polices`.
 - `outils/` : générateurs Python (Blender et numpy) des personnages, de la nature, des sons et des premières textures. Attention : `textures.py` écraserait les textures photographiques actuelles.
 - `js/dessins.js` : dessins d'enfants et pages manuscrites ; les mêmes servent dans le décor (`feuille`, `livre`) et à l'écran de lecture (`dessin` dans `G.lit`).
-- `tests/` : `verif.js` (vérification complète), `rendu.js` (textes vides ou enfouis, blocages d'image), `cachettes.js` (vue depuis chaque cachette), `menus.js` (parties, code, réglages, touches, langue) et `robot.js` (joueur automatique).
+- `tests/` : `verif.js` (vérification complète), `rendu.js` (textes vides ou enfouis, blocages d'image), `cachettes.js` (vue depuis chaque cachette), `menus.js` (parties, code, réglages, touches, langue) `manette.js` (manette simulée) et `robot.js` (joueur automatique). À deux : `duo.js` (un scénario par lieu), `robot_duo.js` (deux joueurs automatiques), `rendu_duo.js` (partenaire à l'image), `salon.js` et `liaison.js` (vraie liaison entre deux navigateurs), sur le banc `banc_duo.js`.
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` : installation et mode hors ligne, activés seulement sur github.io.
 
 ## Fonctionnement
@@ -38,8 +43,16 @@ Jeu d'horreur 3D à la première personne. Site statique, modules ES sans compil
 - Difficulté : choisie par le joueur (`G.opt.diff`), elle s'adoucit d'elle-même après plusieurs captures (`G.aise()`).
 - Les polices sont attendues avant la construction des décors, car des textes sont peints dans les textures.
 
+## Partie à deux
+- Les deux ordinateurs exécutent les mêmes scripts de lieu, chacun avec son joueur `G.J`. `G.duo.K` est l'autre joueur.
+- Conditions : `quand` et `jusqua` deviennent communes, remplies dès que l'un des deux les remplit ; avec `{tous:true}`, il faut les deux en même temps ; avec `{local:true}`, elles ne concernent que ce joueur. Elles sont reconnues d'un ordinateur à l'autre par l'empreinte de leur texte source : les deux joueurs doivent avoir la même version (`VERSION` dans `reseau.js`, à augmenter à chaque changement de scénario).
+- Actions : `use(..., {tous:rayon})` exige l'autre joueur à proximité ; `tenir` et `kt` créent un appui prolongé ; `repos` impose un délai entre deux usages ; `local` ne concerne que ce joueur.
+- L'hôte décide seul des bonshommes, du Collecteur, des captures et des énigmes à deux (`D.evt`, `D.sur`). L'invité affiche ce qu'il reçoit.
+- Chaque changement de lieu augmente l'époque `ep`. Un message d'une époque passée est ignoré.
+- Une réplique interrompue doit toujours résoudre sa promesse, sinon le scénario s'arrête chez ce joueur : le lieu n'est pas rechargé après une capture.
+
 ## Paramètres d'adresse (essais)
-`?zone=eglise&etape=1` ouvre un lieu à une étape ; `q=bas|moyen|haut` fixe la qualité ; `dpr=1` fixe la résolution ; `manuel` désactive la boucle (avancer avec `G.pas(dt)`) ; `yeux` active la mécanique des yeux fermés ; `sansrendu` supprime l'affichage ; `langue=en` ouvre le jeu en anglais.
+`?zone=eglise&etape=1` ouvre un lieu à une étape ; `q=bas|moyen|haut` fixe la qualité ; `dpr=1` fixe la résolution ; `manuel` désactive la boucle (avancer avec `G.pas(dt)`) ; `yeux` active la mécanique des yeux fermés ; `sansrendu` supprime l'affichage ; `langue=en` ouvre le jeu en anglais. À deux : `rejoindre=CODE` ouvre l'invitation ; `reseau=local` relie deux onglets du même navigateur ; `serveur=localhost:9000` utilise un serveur PeerJS local.
 
 ## Vérification après chaque modification
 `node tests/verif.js` (nécessite Node et Playwright avec Chromium) : démarre un serveur local, joue une partie complète vers chacune des deux fins, la première en français et la seconde en anglais, avec de vraies captures. Doit finir par « Tout est bon ».
@@ -50,10 +63,12 @@ Jeu d'horreur 3D à la première personne. Site statique, modules ES sans compil
 
 `node tests/menus.js` rejoue l'accueil, les sauvegardes, le code de reprise, les réglages et la langue. Doit finir par « Menus corrects ».
 
+Partie à deux, avec un serveur local sur le port 8123 (`RACINE=http://127.0.0.1:8123/`) : `node tests/duo.js <lieu>` pour chacun des 13 scénarios (`LANGUE=en` pour l'anglais), `node tests/robot_duo.js "zone=foret&etape=0" antre`, `node tests/rendu_duo.js`. Avec en plus `npx peerjs --port 9000` : `node tests/salon.js fr`, `node tests/liaison.js code` et `node tests/liaison.js manuel`.
+
 Un essai plus court se fait avec `tests/robot.js`, décrit en tête du fichier.
 
 ## Ce qui n'est pas vérifié automatiquement
-Le rendu sonore à l'oreille, la fluidité sur une vraie carte graphique et la durée réelle pour un joueur.
+Le rendu sonore à l'oreille, la fluidité sur une vraie carte graphique, la durée réelle pour un joueur et la liaison entre deux domiciles.
 
 ## Règles de conception
 - Jeu original : aucun personnage, nom, texte ou musique existants.

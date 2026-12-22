@@ -202,7 +202,10 @@ def neige_bouge():
     for i in range(3): x=grain(.95,160,1900,900,1.8,310+i);x+=.6*nrm(grain(.95,90,500,300,1.5,320+i))*np.abs(x).max();save(f'glisse{i+1}',x,.8)
 def aube():
     n=SR*32;o=nap(n,[130.8,196,261.6,329.6,392],[0,.002,-.002],.06,9,3);o=nrm(o)*(.6+.4*(per(n,7,77)*.5+.5))[:,None]*.7+.10*np.stack([circ(n,G(900,.5)),circ(n,G(900,.5))],1);loop('aube',o,.7)
-F=[vent,vent_int,drone1,drone2,poursuite,grotte,gresille,courant,pas_neige,pas_bois,pas_pierre,pas_lui,grelots,cloches,boite,hautparleur,fredonne,murmures,coeur,respire,inspire,expire,halete,souffle_lui,portes,craque,racle,chocs,cri,objets,neige_bouge,aube]
+def siffle(): # deux notes sifflees entre les dents, la seconde plus basse : le signal des deux joueurs
+    t=T(1.25);f=np.where(t<.36,1480+190*np.minimum(1,t/.10),1180-60*np.minimum(1,np.maximum(0,t-.44)/.5))*(1+.006*np.sin(2*np.pi*5.6*t));a=np.interp(t,[0,.04,.28,.36,.44,.50,.80,1.05,1.25],[0,1,.85,0,0,.95,.8,0,0]);p=2*np.pi*np.cumsum(f)/SR
+    x=np.sin(p)+.10*np.sin(2*p)+.03*np.sin(3*p);x=(x+.55*bp(r.normal(size=len(t)),1000,3200))*a;save('siffle',rev(x,1.1,.22,5000),.75)
+F=[vent,vent_int,drone1,drone2,poursuite,grotte,gresille,courant,pas_neige,pas_bois,pas_pierre,pas_lui,grelots,cloches,boite,hautparleur,fredonne,murmures,coeur,respire,inspire,expire,halete,souffle_lui,portes,craque,racle,chocs,cri,objets,neige_bouge,aube,siffle]
 def go(i): globals()['r']=np.random.default_rng(1000+i);F[i]();return F[i].__name__
 if __name__=='__main__':
     S=[i for i,f in enumerate(F) if len(sys.argv)<2 or f.__name__ in sys.argv[1:]]

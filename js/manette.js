@@ -2,10 +2,10 @@
 // Le clavier et la souris restent actifs ; les libellés suivent le dernier appareil utilisé.
 import {tr} from './langue.js';
 const $=i=>document.getElementById(i);
-const MORTE=.16,ECRANS=['reglages','commandes','parties','avert','fin','pause','menu'];
+const MORTE=.16,ECRANS=['coupure','reglages','duo','commandes','parties','avert','fin','pause','menu'];
 const B={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,RETOUR:8,START:9,L3:10,HAUT:12,BAS:13,GAUCHE:14,DROITE:15};
 // bouton d'origine de chaque action ; le joueur peut les changer dans les réglages
-export const BOUTONS={ag:B.A,la:B.Y,ye:B.RT,co:B.LT,ob:B.X,in:B.RB,pa:B.START};
+export const BOUTONS={ag:B.A,la:B.Y,ye:B.RT,co:B.LT,ob:B.X,in:B.RB,pa:B.START,si:B.LB};
 const CROIX=['Croix haut','Croix bas','Croix gauche','Croix droite'],NOMS={xbox:['A','B','X','Y','LB','RB','LT','RT','Affichage','Menu','LS','RS',...CROIX],ps:['✕','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3',...CROIX]};
 // zone morte ronde, puis réponse progressive pour viser finement
 function stick(x=0,y=0){const L=Math.hypot(x,y);if(L<MORTE)return[0,0,0];const k=Math.min(1,(L-MORTE)/(.95-MORTE));return[x/L*k,y/L*k,k]}
@@ -40,12 +40,13 @@ export class Manette{
         if(dk){const s=(G.opt.sensM||1)/(G.opt.sens||1);J.tourne(dx*dk*1150*dt*s,dy*dk*800*dt*s)}
         this.tient('ShiftLeft',co,G.opt.courir==='bascule',Q('co')||l3&&neuf(B.L3));
         this.tient('Space',ye,G.opt.yeux==='bascule',Q('ye'));
-        if(Q('ag'))J.agit();if(Q('la'))J.bascule();if(Q('in'))G.indices.demande();
+        if(Q('ag'))J.agit();if(Q('la'))J.bascule();if(Q('in'))G.indices.demande();if(G.duo){if(Q('si'))G.duo.siffle();this.tient('KeyE',o[this.bt('ag')],false)}
         if(Q('ob')){G.ui.rappel();const r=G.opt.repere;if(G.Z.balise&&r!=='jamais'||r==='tab')G.repere(8)}
       }
     }else{
       // hors jeu, on relâche la course et les yeux dès que la gâchette remonte
       if(!co&&this.tenu.ShiftLeft){J.t.delete('ShiftLeft');delete this.tenu.ShiftLeft}
+      if(this.tenu.KeyE&&!o[this.bt('ag')]){J.t.delete('KeyE');delete this.tenu.KeyE}
       if(!ye&&this.tenu.Space){J.t.delete('Space');delete this.tenu.Space}
       if(G.mode==='lecture'){if(Q('ag')||neuf(B.A)||neuf(B.B))G.ui.ferme();else $('feuille').scrollTop+=(dy||gy)*700*dt}
       else if(G.mode==='recit'){if(neuf(B.A))G.passe=true}

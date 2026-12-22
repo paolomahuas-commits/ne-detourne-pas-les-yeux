@@ -1,6 +1,6 @@
 // Moteur sonore : effets spatialisés, boucles, réverbération par lieu.
 const VAR={pas_neige:5,pas_bois:4,pas_pierre:4,pas_lui:3,grelots:4,murmure:4,craque:3,glisse:3,souffle_lui:3};
-const SEULS=['vent','vent_int','drone1','drone2','poursuite','grotte','gresille','courant','cloche1','cloche2','cloche3','boite','hautparleur','fredonne','coeur','respire','inspire','expire','sursaute','porte_grince','porte_claque','verrou','porte_fermee','coups','racle','choc1','choc2','montee','sourd','cri','clic','papier','prend','levier','etincelle','verre','manivelle','glace','moteur','aube'];
+const SEULS=['vent','vent_int','drone1','drone2','poursuite','grotte','gresille','courant','cloche1','cloche2','cloche3','boite','hautparleur','fredonne','coeur','respire','inspire','expire','sursaute','porte_grince','porte_claque','verrou','porte_fermee','coups','racle','choc1','choc2','montee','sourd','cri','clic','papier','prend','levier','etincelle','verre','manivelle','glace','moteur','aube','siffle'];
 const BOUCLES=new Set(['vent','vent_int','drone1','drone2','poursuite','grotte','gresille','courant','respire','aube']);
 const SURS=new Set(['choc1','choc2','cri','sursaute']); // les sons de sursaut ont leur propre volume
 export class Son{

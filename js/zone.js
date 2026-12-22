@@ -35,10 +35,12 @@ export class Zone{
     if(!ok)return null;const P=[];for(let k=e;k>=0;k=F[k])P.push([x0+(k%nx+.5)*p,z0+(((k/nx)|0)+.5)*p]);P.reverse();if(Math.hypot(bx-P[P.length-1][0],bz-P[P.length-1][1])<p)P[P.length-1]=[bx,bz];
     const lib=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/(p*.5));for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n;if(g[Math.max(0,Math.min(nz-1,Math.floor((z-z0)/p)))*nx+Math.max(0,Math.min(nx-1,Math.floor((x-x0)/p)))])return false}return true};const O=[P[0]];let i=0;while(i<P.length-1){let j=Math.min(P.length-1,i+40);while(j>i+1&&!lib(P[i],P[j]))j--;O.push(P[j]);i=j}return O}
   // --- interactions et événements
-  use(x,y,z,txt,fn,o={}){const e={p:new T.Vector3(x,y,z),txt,fn,on:true,r:o.r??1.9,...o};this.inter.push(e);return e}
-  declic(x,z,r,fn,o={}){const e={x,z,r,fn,on:true,...o};this.decl.push(e);return e}
-  quand(si,fn){return this.declic(0,0,1e9,fn,{si})}
-  cachette(x,y,z,ry,o={}){const p=new T.Vector3(x,y,z),f=new T.Vector3(Math.sin(ry),0,Math.cos(ry)),d=o.dev??.95;const e=this.use(x+f.x*.35,y+1.15,z+f.z*.35,'Se cacher',()=>this.G.J.cache(e),{r:2.1,cache:true,dedans:p,ry,dehors:new T.Vector3(x+f.x*d,y,z+f.z*d),oeil:o.oeil??1.56,avance:o.avance??.10,large:o.large??.55,halo:o.halo??.95,clair:o.clair??1});this.caches.push(e);return e}
+  use(x,y,z,txt,fn,o={}){const e={p:new T.Vector3(x,y,z),txt,fn,on:true,r:o.r??1.9,...o},D=this.G.duo;if(D&&!e.local)e.kd=D.cle('u'+(typeof txt==='string'?txt:'')+x.toFixed(1)+'|'+z.toFixed(1)+fn);this.inter.push(e);if(e.kd)D.inscrit(e);return e}
+  declic(x,z,r,fn,o={}){const e={x,z,r,fn,on:true,...o},D=this.G.duo;if(D&&!e.local&&!e.multi)e.part=D.partage(D.cle('d'+x+'|'+z+o.si+fn),()=>this.atteint(e),e.tous);this.decl.push(e);return e}
+  // tous : à deux, il faut que les deux joueurs y soient ; local : chacun pour soi
+  quand(si,fn,o){return this.declic(0,0,1e9,fn,{...o,si})}
+  atteint(d){const J=this.G.J.p;return Math.hypot(J.x-d.x,J.z-d.z)<d.r&&(d.y===undefined||Math.abs(J.y-d.y)<1.2)&&(!d.si||d.si())}
+  cachette(x,y,z,ry,o={}){const p=new T.Vector3(x,y,z),f=new T.Vector3(Math.sin(ry),0,Math.cos(ry)),d=o.dev??.95;const e=this.use(x+f.x*.35,y+1.15,z+f.z*.35,'Se cacher',()=>this.G.J.cache(e),{r:2.1,cache:true,local:true,dedans:p,ry,dehors:new T.Vector3(x+f.x*d,y,z+f.z*d),oeil:o.oeil??1.56,avance:o.avance??.10,large:o.large??.55,halo:o.halo??.95,clair:o.clair??1});this.caches.push(e);return e}
   porte(B,x,y,z,ry,o={}){ // porte battante ; charnière au bord gauche
     const w=o.w??.92,h=o.h??2.05,p=B.monde(x,y,z),a=B.ry+ry;const pv=new T.Group();pv.position.copy(p).add(new T.Vector3(-w/2,0,0).applyAxisAngle(new T.Vector3(0,1,0),a));pv.rotation.y=a;const b=new Bat({racine:pv,colliders:[]});const m=o.m||'bois';b.box(m,w/2,h/2,0,w-.02,h-.02,.045,{bis:.006});for(const yy of o.pleine?[]:[.55,1.5])b.box(m,w/2,yy,0,w-.26,.72,.062,{bis:.02});if(o.pleine)for(const yy of[.35,1.05,1.75])b.box('fonte',w/2-.05,yy,0,w-.14,.06,.07);for(const s of[-1,1]){b.sph('laiton',w-.09,1.02,s*.06,.030,{seg:10});b.box('laiton',w-.09,1.02,s*.028,.05,.17,.012)}b.fin();this.racine.add(pv);
     const c={x:p.x,z:p.z,hx:w/2,hz:.05,a,y0:p.y,y1:p.y+h,on:true,vue:true,porte:true};this.colliders.push(c);const Z=this,G=this.G;const D={pv,c,a,ouverte:false,t:0,cle:o.cle||null,sens:o.sens??1,angle:o.angle??1.75,bloque:o.bloque||null,
@@ -50,13 +52,13 @@ export class Zone{
   vent(n='vent',v=.5){this.ventV=v;this.venth=this.G.boucles.vent=this.G.S.boucle(n,{v,bus:'amb'});return this.venth}
   pret(){this.traces=new Traces();this.scene.add(this.traces.m);if(this.chute&&this.boites)this.chute.boites(this.boites);this.B.fin(this.morceaux||0);this.grille()}
   maj_(dt,t){for(const f of this.maj)f(dt,t);const cal=this.G.opt.clign?.22:1;for(const l of this.flammes)if(l.userData.v){const p=l.userData.p+t;l.intensity=l.userData.i*(1-l.userData.v*cal*(.35+.35*Math.sin(p*11.3)*Math.sin(p*7.1+1)+.3*Math.sin(p*23.7)))}
-    const J=this.G.J.p;for(const d of this.decl)if(d.on&&Math.hypot(J.x-d.x,J.z-d.z)<d.r&&(d.y===undefined||Math.abs(J.y-d.y)<1.2)&&(!d.si||d.si())){if(!d.multi)d.on=false;d.fn()}
+    const J=this.G.J.p;for(const d of this.decl)if(d.on&&(d.part?d.part():this.atteint(d))){if(!d.multi)d.on=false;d.fn()}
     if(this.lune){const l=this.lune;if(Math.hypot(J.x-this.suiviLune.x,J.z-this.suiviLune.z)>4||this.ombreSale){this.suiviLune.copy(J);l.target.position.copy(J);l.position.copy(J).addScaledVector(this.dirLune,75);l.target.updateMatrixWorld();l.shadow.needsUpdate=true;this.ombreSale=false}}
     if(this.boites){const b=this.boites.some(b=>J.x>b[0]&&J.x<b[2]&&J.z>b[1]&&J.z<b[3]&&J.y<b[4]);this.ded=(this.ded??(b?1:0))+((b?1:0)-(this.ded??0))*Math.min(1,dt*3);this.dedans=b;this.hemi.intensity=this.hemi.userData.i*(1-.62*this.ded);this.scene.environmentIntensity=this.envI*(1-.5*this.ded);this.venth?.vol(this.ventV*(1-.72*this.ded))}
     if(this.lod&&(this.tl=(this.tl||0)-dt)<=0){this.tl=.3;const k={bas:6,moyen:13,haut:24}[Q.niveau];for(const l of this.lod){const d=Math.hypot(J.x-l.x,J.z-l.z)-l.r,p=d<k;l.A.visible=p;l.A2.visible=!p;l.A2.castShadow=d<30;l.B.castShadow=d<30}}
     this.majCiel(dt);this.update?.(dt,t)}
   // une étoile filante de temps en temps, dans la partie du ciel que le joueur regarde
   majCiel(dt){const D=this.dome,G=this.G,J=G.J;if(!D?.maj)return;D.maj(dt);if(this.dedans)return;this.tMet=(this.tMet??5+Math.random()*7)-dt;if(this.tMet>0)return;this.tMet=11+Math.random()*24;const fort=Math.random()<.22,d=D.file(J.avant,fort);if(Math.random()<.18)G.attend(.4).then(()=>D.file(J.avant));
-    const C=this.col,E=G.etat;if(d&&this.voeu&&!E.voeu&&G.mode==='jeu'&&d.dot(J.avant)>.80&&!G._dit&&!G._dits.length&&!J.cacheE&&G.peur<.3&&(!C||C.etat==='absent')){E.voeu=1;G.dit('Une étoile filante. Élise aurait déjà fait son vœu.')}}
+    const C=this.col,E=G.etat;if(d&&this.voeu&&!E.voeu&&G.mode==='jeu'&&d.dot(J.avant)>.80&&!G._dit&&!G._dits.length&&!J.cacheE&&G.peur<.3&&(!C||C.etat==='absent')){E.voeu=1;if(G.duo)G.duo.voeu(G.duo.moi);else G.dit('Une étoile filante. Élise aurait déjà fait son vœu.')}}
   dispose(){this.mort=true;this.scene.traverse(o=>{if(o.geometry&&!o.userData.garde&&!o.isSkinnedMesh&&o.name!=='')o.geometry.dispose?.()});this.lune?.shadow.map?.dispose()}
 }

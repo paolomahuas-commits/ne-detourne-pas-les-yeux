@@ -48,6 +48,15 @@ const LISTE=[
   ['antre',/galerie$/,'Descendez la galerie, vers la lumière des bougies.','Un cadeau porte votre nom, sur la gauche. Lisez son étiquette avec {ag}.'],
   ['antre',/^Rejoindre/,'Élise est au centre de la grande salle, entourée de bougies.','Approchez-vous d’elle et appuyez sur {ag} pour poser la carotte.'],
   ['antre',/tenir/,'Deux issues, deux fins. Élise vous a dit laquelle les libère tous.','Pour rester, maintenez {ye} et ne rouvrez les yeux sous aucun prétexte. Pour partir, courez vers la galerie du fond.']];
+// à deux : ces énigmes ne se résolvent pas de la même façon
+const LISTE_DUO=[
+  ['place',/trois fusibles/,'À deux, la cabine ne se répare que si l’un de vous surveille les bonshommes de neige. Elle est au fond de la place, à droite, sous un voyant rouge.','L’un vise la porte de métal et maintient {ag}. L’autre lui tourne le dos et balaie la place du regard : un bonhomme de neige que l’on voit ne bouge pas.'],
+  ['maison',/^Remonter la boîte/,'La boîte à musique est au rez-de-chaussée, dans le salon. Il faut être deux devant elle.','L’un maintient {ag} pour tourner la manivelle jusqu’à ce que le tiroir s’ouvre, sans la lâcher. L’autre prend la clé dans le tiroir.'],
+  ['eglise',/^Fermer/,'Le curé l’a écrit : tant qu’on les regarde, ils ne peuvent pas bouger.','Maintenez {ye} tous les deux pendant quatre secondes, sans que l’un de vous rouvre les yeux, puis relâchez.'],
+  ['eglise',/cloches/,'L’ordre des cloches est peint sur un tableau, au mur, à droite près de l’autel.','Chaque corde veut une autre main que la précédente : alternez. La corde II, puis la III, puis la I.'],
+  ['crypte',/treuils/,'Séparez-vous : il y a un gros treuil de bois pour chacun. L’un est tout au fond, à gauche. L’autre est à droite, plus près de l’entrée.','Maintenez {ag} chacun devant votre treuil, en même temps. Sifflez avec {si} pour vous donner le signal.'],
+  ['antre',/^Rejoindre/,'Élise est au centre de la grande salle, entourée de bougies.','Approchez-vous d’elle tous les deux, puis appuyez sur {ag} pour poser la carotte.'],
+  ['antre',/tenir/,'Deux issues, deux fins. Élise vous a dit laquelle les libère tous.','Pour rester, maintenez {ye} tous les deux et ne rouvrez les yeux sous aucun prétexte. Pour partir, courez vers la galerie du fond.']];
 export class Indices{
   constructor(G){this.G=G;this.temps={};this.niv={};this.cle='';this.att=0}
   // un nouvel objectif ou un objet trouvé remet le compteur à zéro ; une capture ou une étoile filante, non
@@ -57,7 +66,7 @@ export class Indices{
   calme(){const G=this.G,J=G.J,C=G.Z.col;return!J.cacheE&&!J.fige&&J.yeux<.2&&!G._dit&&!G._dits.length&&G.peur<.5&&(!C||C.etat==='absent'||C.dist()>9&&C.etat!=='poursuite')}
   // touche d'indice : le suivant, tout de suite
   demande(){const G=this.G;if(G.mode!=='jeu'||G.enVoyage||G.enCapture||this.tD>G.temps)return;this.tD=G.temps+1.2;if(!G.but||!this.trouve()){G.ui.rappel();return}this.donne(Math.min(3,(this.niv[this.cle]||0)+1))}
-  trouve(){const G=this.G;return LISTE.find(l=>l[0]===G.nomZ&&l[1].test(G.but))}
+  trouve(){const G=this.G,f=l=>l[0]===G.nomZ&&l[1].test(G.but);return G.duo&&LISTE_DUO.find(f)||LISTE.find(f)}
   but(){const G=this.G,Z=G.Z,J=G.J;if(/cacher/.test(G.but||'')){let b=null,d=1e9;for(const c of Z.caches){if(Math.abs(c.dedans.y-J.p.y)>1.2)continue;const k=Math.hypot(c.p.x-J.p.x,c.p.z-J.p.z);if(k<d){d=k;b=c}}return b?[b.dehors.x,b.dehors.z,b.dedans.y]:null}const c=typeof G.cible==='function'?G.cible():G.cible;return c&&Math.hypot(c[0]-J.p.x,c[1]-J.p.z)>.3?c:null}
   donne(n){const G=this.G,l=this.trouve();this.niv[this.cle]=n;this.att=20;if(!l)return;const x=l[Math.min(n,2)+1];let t=tr(typeof x==='function'?x(G.etat):x);
     if(n>2){const b=this.but();if(b){const a=G.Z.montreChemin(b);G.repere(26,true);t+=' '+tr(a?'Suivez les petites empreintes et le repère blanc.':'Suivez le repère blanc.')}}

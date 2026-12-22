@@ -2,6 +2,8 @@
 
 Jeu d'horreur de Noël en 3D, à la première personne, jouable sur ordinateur dans le navigateur (clavier et souris).
 
+Jouer, sans compte ni installation : https://paolomahuas-commits.github.io/ne-detourne-pas-les-yeux/
+
 Le 24 décembre 2006, Élise Morel, 7 ans, a disparu à Saint-Orvain. Vingt ans plus tard, son grand frère revient dans le village abandonné. Les bonshommes de neige sont toujours là. Ils bougent quand on ne les regarde pas.
 
 Comptez environ 25 minutes, au casque et dans le noir. La partie se sauvegarde seule et comporte deux fins.

@@ -1,6 +1,6 @@
 # Ne détourne pas les yeux
 
-Jeu d'horreur de Noël en 3D, à la première personne, jouable sur ordinateur dans le navigateur (clavier et souris).
+Jeu d'horreur de Noël en 3D, à la première personne, jouable sur ordinateur dans le navigateur (clavier et souris, ou manette).
 
 Jouer, sans compte ni installation : https://paolomahuas-commits.github.io/ne-detourne-pas-les-yeux/
 
@@ -25,6 +25,24 @@ Avertissement : sursauts sonores, lumières vacillantes, disparition d'enfants. 
 | Pause | Échap ou P |
 
 Toutes les touches se changent dans les réglages.
+
+### Manette
+
+Manette Xbox, PlayStation ou compatible, branchée ou appairée à l'ordinateur ; appuyez sur un bouton pour qu'elle soit reconnue. Les libellés à l'écran suivent le dernier appareil utilisé.
+
+| Action | Xbox | PlayStation |
+| --- | --- | --- |
+| Se déplacer / regarder | Stick gauche / stick droit | Stick gauche / stick droit |
+| Courir | LT (ou clic du stick gauche) | L2 (ou L3) |
+| Agir, lire, ouvrir, se cacher | A | ✕ |
+| Lampe | Y | △ |
+| Retenir son souffle, fermer les yeux | RT | R2 |
+| Revoir l'objectif | X | □ |
+| Demander un indice | RB | R1 |
+| Pause | Menu | Options |
+| Menus : choisir / valider / revenir | Croix ou stick gauche / A / B | Croix ou stick gauche / ✕ / ○ |
+
+Les boutons de la manette ne se changent pas dans les réglages. Le navigateur peut exiger un premier clic ou une touche du clavier pour activer le son et le plein écran.
 
 ## Langue
 

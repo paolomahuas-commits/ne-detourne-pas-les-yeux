@@ -1,0 +1,45 @@
+// Manette : une manette simulée mène les menus, joue, met en pause et règle. Clavier et souris jamais touchés.
+// node tests/manette.js   (serveur local sur RACINE ; code 0 = tout va bien)
+const {chromium}=require('playwright');const RACINE=process.env.RACINE||'http://localhost:8123/jeu/';
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--mute-audio']});const c=await b.newContext({viewport:{width:1280,height:720}});let bon=true;const err=[];const dit=(n,v,x='')=>{bon&&=!!v;console.log(v?'bon  ':'ÉCHEC',n,x)};
+  await c.addInitScript(()=>{const P={id:'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e)',connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};window.PAD=P;window.BRANCHEE=true;navigator.getGamepads=()=>window.BRANCHEE?[P]:[]});
+  const p=await c.newPage();p.on('pageerror',e=>err.push(e.message));await p.goto(RACINE+'index.html?manuel&test&sansrendu&dpr=1&q=bas');await p.waitForFunction(()=>window.G&&G.pretJeu,null,{timeout:90000});
+  const E=(f,a)=>p.evaluate(f,a);
+  // une image : la manette puis le jeu, comme dans la boucle
+  const image=(s=1/30)=>E(async s=>{for(let i=0;i<Math.max(1,Math.round(s*30));i++){G.manette.maj(1/30);if(G.mode!=='pause'&&G.mode!=='lecture')G.pas(1/30);if(i%4===0)await new Promise(r=>setTimeout(r,0))}},s);
+  const bouton=async(i,s=1/30)=>{await E(i=>{PAD.buttons[i]={pressed:true,value:1}},i);await image(s);await E(i=>{PAD.buttons[i]={pressed:false,value:0}},i);await image()};
+  const tient=(i,v)=>E(([i,v])=>{PAD.buttons[i]={pressed:v,value:v?1:0}},[i,v]),axe=(i,v)=>E(([i,v])=>{PAD.axes[i]=v},[i,v]);
+  const focus=()=>E(()=>document.activeElement.id||document.activeElement.textContent.trim()),vis=i=>E(i=>document.getElementById(i).classList.contains('vis'),i);
+  const vaSur=async id=>{for(let i=0;i<60&&await E(()=>document.activeElement.id)!==id;i++)await bouton(13);return E(id=>document.activeElement.id===id,id)};
+  const jusqua=async z=>{for(let i=0;i<300;i++){await image(.7);if(await E(z=>G.nomZ===z&&!G.enVoyage&&G.mode==='jeu',z))return true;if(await E(()=>G.mode==='recit'))await bouton(0);await p.waitForTimeout(40)}return false};
+  await bouton(13);dit('un premier appui sur la croix sélectionne un bouton du menu',await focus()!=='',await focus());
+  dit('la sélection se voit',await E(()=>getComputedStyle(document.activeElement).outlineStyle==='solid'));
+  await vaSur('bJouer');await bouton(0);dit('A sur « Nouvelle partie »',await vis('avert'));
+  await bouton(1);dit('B revient à l’accueil',await vis('menu')&&!await vis('avert'));
+  await vaSur('bJouer');await bouton(0);await vaSur('bPret');await bouton(0);dit('la partie démarre, prologue passé à la manette',await jusqua('route'));
+  for(let i=0;i<60&&!await p.textContent('#aidet');i++)await image(1);dit('aide de déplacement en libellés manette',await E(()=>document.getElementById('aidek').textContent==='Stick gauche'&&/Stick droit/.test(document.getElementById('aidet').textContent)),await E(()=>document.getElementById('aidek').textContent+' / '+document.getElementById('aidet').textContent));
+  await E(()=>{G.J.intouchable=true});const depart=await E(()=>[G.J.p.x,G.J.p.z,G.J.lacet]),replace=()=>E(([x,z,l])=>{G.J.pose(x,z,l)},depart);
+  let a=await E(()=>[G.J.p.x,G.J.p.z]);await axe(1,-1);await image(1.5);await axe(1,0);await image(.3);let z=await E(()=>[G.J.p.x,G.J.p.z]);const marche=Math.hypot(z[0]-a[0],z[1]-a[1]);dit('stick gauche : on avance',marche>1.5,marche.toFixed(2)+' m');
+  a=await E(()=>[G.J.p.x,G.J.p.z]);await axe(1,-.5);await image(1.5);await axe(1,0);await image(.3);z=await E(()=>[G.J.p.x,G.J.p.z]);const lent=Math.hypot(z[0]-a[0],z[1]-a[1]);dit('stick à moitié : on avance plus lentement',lent>.2&&lent<marche*.75,lent.toFixed(2)+' m');
+  await replace();await tient(6,true);await axe(1,-1);await image(1.5);const court=await E(()=>G.J.vr);await axe(1,0);await tient(6,false);await image(.3);dit('LT : on court, puis la touche est relâchée',court>3.5&&!await E(()=>G.J.t.has('ShiftLeft')),court.toFixed(2)+' m/s');
+  let l=await E(()=>G.J.lacet);await axe(2,1);await image(1);await axe(2,0);dit('stick droit : on tourne à droite',await E(()=>G.J.lacet)<l-1.5,(l-await E(()=>G.J.lacet)).toFixed(2)+' rad en 1 s');
+  l=await E(()=>G.J.tangage);await axe(3,-1);await image(.3);await axe(3,0);dit('stick droit : on lève les yeux',await E(()=>G.J.tangage)>l+.2);
+  await axe(0,.1);await axe(2,.1);a=await E(()=>[G.J.p.x,G.J.p.z,G.J.lacet]);await image(1);z=await E(()=>[G.J.p.x,G.J.p.z,G.J.lacet]);await axe(0,0);await axe(2,0);dit('un stick qui dérive un peu ne bouge rien',Math.hypot(z[0]-a[0],z[1]-a[1])<.02&&Math.abs(z[2]-a[2])<.001);
+  await E(()=>{G.J.aLampe=true});let q=await E(()=>G.J.lampe);await bouton(3);dit('Y : lampe',await E(()=>G.J.lampe)!==q);
+  await E(()=>{window.N=0;const f=G.J.agit.bind(G.J);G.J.agit=()=>{N++;return f()}});await bouton(0,.5);dit('A maintenu : une seule action',await E(()=>N===1),await E(()=>N));
+  await tient(7,true);await image(.3);const h=await E(()=>G.J.t.has('Space'));await tient(7,false);await image(.1);dit('RT : yeux fermés tant qu’on appuie',h&&!await E(()=>G.J.t.has('Space')));
+  await E(()=>{G.lit({titre:'Essai',texte:'Essai'})});await image(.2);dit('lettre ouverte, libellé A',await vis('lettre')&&await p.textContent('#kLit')==='A');await bouton(1);dit('B repose la lettre',!await vis('lettre')&&await E(()=>G.mode==='jeu'));
+  await bouton(9);dit('Menu : pause',await vis('pause')&&await E(()=>G.mode==='pause'));await bouton(9);dit('Menu : reprise',await E(()=>G.mode==='jeu'));
+  await bouton(9);await vaSur('bCommandes2');await bouton(0);const txt=await p.textContent('#cListe');dit('écran Commandes aux boutons de la manette',/Stick gauche/.test(txt)&&/RT/.test(txt)&&!/Souris|Maj/.test(txt));await bouton(1);
+  await vaSur('bReglages2');await bouton(0);dit('réglages ouverts',await vis('reglages'));
+  await vaSur('o-fov');q=await E(()=>G.opt.fov);await bouton(15);dit('droite sur un curseur',await E(()=>G.opt.fov)===q+1,await E(()=>G.opt.fov));
+  await vaSur('o-style');await bouton(15);dit('droite sur une liste',await E(()=>G.opt.style!=='normal'),await E(()=>G.opt.style));
+  await bouton(5);await bouton(5);dit('RB change d’onglet',await focus()==='ong-Commandes',await focus());
+  await vaSur('o-inverse');await bouton(0);dit('A coche une case',await E(()=>G.opt.inverse));await bouton(0);
+  await vaSur('t-ag');await bouton(0);const att=await E(()=>!!G.reglages.fin);await bouton(1);dit('attente d’une touche annulée par B, réglages toujours ouverts',att&&await E(()=>!G.reglages.fin)&&await vis('reglages'));
+  await bouton(1);await bouton(1);dit('B deux fois : retour au jeu',await E(()=>G.mode==='jeu')&&!await vis('pause'));
+  await axe(1,-1);await image(.2);await E(()=>{BRANCHEE=false;dispatchEvent(new Event('gamepaddisconnected'))});await image(.2);dit('manette débranchée : pause',await E(()=>G.mode==='pause'&&!G.J.stick));await E(()=>{BRANCHEE=true;PAD.axes[1]=0});
+  await p.keyboard.press('Escape');dit('le clavier reprend la main et ses libellés',await E(()=>!G.manette.actif&&G.tk('E')==='E'));
+  await E(()=>{PAD.id='DualSense Wireless Controller (Vendor: 054c)'});await image();await bouton(13);dit('manette PlayStation : libellés ✕ △ R2',await E(()=>G.tk('E')==='✕'&&G.tk('F')==='△'&&G.tk('Espace')==='R2'));
+  await E(()=>{G.opt.langue='en';G.options('langue')});await image();await bouton(9);await vaSur('bCommandes2');await bouton(0);const en=await p.textContent('#cListe');dit('anglais : aucun texte sans traduction',/Left stick/.test(en)&&await E(()=>!G.manque.size),await E(()=>[...G.manque].join(' | '))+(/Left stick/.test(en)?'':' / '+en));
+  dit('aucune erreur',!err.length,err.join(' ; '));console.log(bon?'Manette correcte':'Manette en échec');await b.close();process.exit(bon?0:1)})();

@@ -24,7 +24,7 @@ export class Joueur{
     const sp=this.spot;sp.position.set(o.x+sx*.02,o.y-.62,o.z+sz*.02);sp.target.position.set(o.x+sx*.62,o.y+.05,o.z+sz*.62);sp.target.updateMatrixWorld();sp.intensity=t<.10?0:(t<.60?7:t<.72?9:11)*(G.opt.clign?.95:.86+.14*Math.sin(t*61));sp.shadow.autoUpdate=true;this.halo.color.setHex(0xffe0b8);this.halo.position.set(o.x+sx*.25-sz*.55,o.y+.12,o.z+sz*.25+sx*.55);this.halo.distance=5;this.halo.intensity=t<.10?0:.16;U.lampeOn.value=1;G.S.ecoute(o,this.avant,dt)}
   maj(dt){if(this.G.cri)return this.majCri(dt);const G=this.G,Z=G.Z,S=G.S,p=this.p;let mx=0,mz=0;if(this.lx||this.ly){const k=1-Math.exp(-dt*(52-46*Math.min(1,G.opt.lissage))),a=this.lx*k,b=this.ly*k;this.lx-=a;this.ly-=b;if(Math.abs(this.lx)+Math.abs(this.ly)<.02)this.lx=this.ly=0;this.vire(a,b)}
     const libre=!this.fige&&!this.cacheE&&!this.regard;
-    if(libre){if(this.touche('KeyW','ArrowUp'))mz-=1;if(this.touche('KeyS','ArrowDown'))mz+=1;if(this.touche('KeyA','ArrowLeft'))mx-=1;if(this.touche('KeyD','ArrowRight'))mx+=1;if(this.auto){mx=this.auto.x;mz=this.auto.z}}
+    if(libre){if(this.touche('KeyW','ArrowUp'))mz-=1;if(this.touche('KeyS','ArrowDown'))mz+=1;if(this.touche('KeyA','ArrowLeft'))mx-=1;if(this.touche('KeyD','ArrowRight'))mx+=1;if(this.stick){mx=this.stick.x;mz=this.stick.z}if(this.auto){mx=this.auto.x;mz=this.auto.z}}
     const L=Math.hypot(mx,mz);if(L>1){mx/=L;mz/=L}
     const ferme=this.touche('Space')&&!this.fige;const peutYeux=G.etat.yeux&&!this.cacheE;
     {const b=ferme&&peutYeux||this.forceYeux?1:0;this.yeux+=Math.max(-dt*5.5,Math.min(dt*5.5,b-this.yeux))}if(this.yeux>.95&&!this.clos){this.clos=true;S.sourdine(5200,.15)}if(this.yeux<.5&&this.clos){this.clos=false;S.sourdine(20000,.2)}

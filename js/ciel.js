@@ -17,13 +17,15 @@ export function ciel(o={}){
   const e0=hor(Math.cos(1.463),Math.sin(1.463),-.02),or=o.orion||[.6,-.8],rot=Math.atan2(or[0],-or[1])-Math.atan2(e0[0],e0[2]),cr=Math.cos(rot),sr=Math.sin(rot),monde=(x,y,z)=>{const[e,h,n]=hor(x,y,z);return[e*cr+n*sr,h,-(n*cr-e*sr)]};
   const gal=new T.Vector3(...monde(-.8677,-.1981,.4560)); // pôle nord de la Galaxie
   const u={uT:U.temps,h:{value:new T.Color(o.horizon??0x0b1018)},hz:{value:new T.Color(o.lueur??0x24385f)},z:{value:new T.Color(o.zenith??0x0a142e)},l:{value:l},dr:{value:dr},ha:{value:ha},gp:{value:gal},n:{value:o.nuages??.62},e:{value:o.etoiles??1},g:{value:new T.Color(o.halo??0x6f86ad)},gl:{value:o.disque??1},mo:{value:o.monts??.40},vo:{value:0},tl:{value:texture('lune.jpg',true,false)},px:{value:1}};
-  const fond=new T.Mesh(new T.SphereGeometry(400,48,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,defines:{SOLEIL:soleil?1:0,FIN:Q.niveau==='bas'?0:1},uniforms:u,
+  const fond=new T.Mesh(new T.SphereGeometry(400,48,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,defines:{RELIEF:Q.niveau==='bas'?3:5,SOLEIL:soleil?1:0,FIN:Q.niveau==='bas'?0:1},uniforms:u,
     vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
     fragmentShader:`varying vec3 d;uniform float e,gl;uniform vec3 h,hz,z,g,dr,ha,gp;uniform sampler2D tl;${COMMUN}
+    // relief des pentes : crêtes emboîtées, chacune plus marquée là où la précédente est haute
+float relief(vec3 p){p+=(vn3(p*.8+11.)-.5)*.9;float r=0.,a=.58,m=1.;for(int i=0;i<RELIEF;i++){float n=1.-abs(2.*vn3(p)-1.);n*=n;r+=a*n*m;m=clamp(n*1.6,.25,1.);a*=.52;p=p*2.13+vec3(3.1,7.7,1.9);}return r;}
     void main(){vec3 v=normalize(d);float y=v.y,m=max(dot(v,l),0.);vec2 az=normalize(v.xz);
      vec3 c=mix(hz,z,pow(smoothstep(-.02,.80,y),.60));
      #if SOLEIL==0
-     float b=dot(v,gp),ba=exp(-b*b*34.);if(ba>.02){float a=vn3(v*7.+2.)*.6+vn3(v*17.)*.4,po=smoothstep(.50,.78,vn3(v*5.5+9.)*.55+vn3(v*13.+4.)*.45)*exp(-b*b*260.);c+=vec3(.62,.70,1.)*ba*(.25+1.5*a*a)*(1.-.85*po)*.050*e*(1.-pow(m,5.)*.8);}
+     float b=dot(v,gp),ba=exp(-b*b*34.);if(ba>.02){float a=vn3(v*7.+2.)*.6+vn3(v*17.)*.4,po=smoothstep(.36,.74,vn3(v*8.+9.)*.40+vn3(v*19.+4.)*.35+vn3(v*43.)*.25)*exp(-b*b*300.);c+=vec3(.62,.70,1.)*ba*(.25+1.5*a*a)*(1.-.62*po)*.050*e*(1.-pow(m,5.)*.8);}
      #endif
      // lueur de l'astre, et l'anneau de glace que l'on voit par grand froid
      c+=g*(pow(m,420.)*.75+pow(m,46.)*.17+pow(m,7.)*.055);
@@ -44,10 +46,13 @@ export function ciel(o={}){
      #else
      if(di>0.){vec3 t=texture2D(tl,p*.4925+.5).rgb;c=mix(c,t*vec3(1.02,.98,.90)*1.15*gl,di*(1.-.86*nu));}
      #endif
-     // montagnes enneigées : une chaîne lointaine, puis des pentes boisées
-     if(mo>0.&&y<mo+.03){float A=cime(v),w=max(fwidth(y),.0008),k=smoothstep(-w,w,A-y);vec2 lx=normalize(l.xz);
-      if(k>0.){float q=clamp(y/A,0.,1.),pl=1.-abs(2.*vn3(vec3(az*17.,y*11.))-1.),p2=1.-abs(2.*vn3(vec3(az*41.,y*30.+5.))-1.),pt=smoothstep(.30,.95,pl*.62+p2*.38);
-       float ec=.34+.66*clamp(.5-.5*dot(az,lx)+.35*(pt-.5),0.,1.);vec3 ne=(SOLEIL==1?g*.85+hz*.35:g*.95)*ec*(.22+.78*pt);float bo=smoothstep(.30,.62,q+(p2-.5)*.35);vec3 mt=mix(hz*.34+ne*.07,ne*.62+hz*.10,bo);mt=mix(mt,hz,.30);c=mix(c,mix(mt,h,smoothstep(.55,.0,q)*.75),k);}
+     // montagnes enneigées : une chaîne lointaine au relief éclairé par l'astre, puis des pentes boisées
+     if(mo>0.&&y<mo+.03){float A=cime(v),w=max(fwidth(y),.0008),k=smoothstep(-w,w,A-y);vec2 lx=normalize(l.xz),ta=vec2(-az.y,az.x);
+      if(k>0.){float q=clamp(y/A,0.,1.),lt=dot(ta,lx),fa=.5-.5*dot(az,lx);vec3 p0=vec3(az*8.5,y*8.),dl=vec3(ta*lt*.85,.55)*.11;
+       float r0=relief(p0),r1=relief(p0+dl),om=clamp(.52+(r0-r1)*2.6,0.,1.);
+       float ro=smoothstep(.30,.75,r0*.55+vn3(vec3(az*60.,y*26.))*.45+(1.-q)*.18-om*.30);
+       vec3 cl=SOLEIL==1?g*.62+hz*.50:g*.80+hz*.10,om2=SOLEIL==1?mix(z,hz,.45)*.80:hz*.62+g*.10,ne=mix(om2,cl*(.45+.55*fa),om);
+       vec3 mt=mix(ne,hz*.40+g*.05*om,ro*.72);mt=mix(mt,hz,.22+.18*(1.-q));c=mix(c,mix(mt,h,smoothstep(.55,.0,q)*.75),k);}
       float B=mo*.42*(.25+crete(az,19.,3.6)*.9),k2=smoothstep(-w,w,B-y);if(k2>0.){float ar=vn3(vec3(az*150.,y*60.));c=mix(c,mix(hz*.22+g*.020*ar,h,smoothstep(B,.0,y)*.8),k2);}}
      c*=1.-.72*vo;gl_FragColor=vec4(mix(c,h,smoothstep(.055,-.02,y)),1.);}`}));
   fond.renderOrder=8;fond.frustumCulled=false;G.add(fond); // dessiné après le décor : seuls les pixels de ciel visibles coûtent quelque chose

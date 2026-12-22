@@ -15,6 +15,7 @@ Jeu d'horreur 3D à la première personne. Site statique, modules ES sans compil
 - `js/parties.js` : liste des parties, code de reprise (`code`, `decode`), copie privée dans la base de l'artefact Claude quand elle existe.
 - `js/reglages.js` : tous les réglages dans un tableau (`DEF`, onglets) ; `G.applique()` dans `main.js` les met en œuvre.
 - `js/touches.js` : touches personnalisables ; le jeu ne manipule que les codes d'origine (`canon`).
+- `js/manette.js` : manette ; `BOUTONS` donne le bouton d'origine de chaque action, `opt.boutons` ceux que le joueur a choisis.
 - `js/indices.js` : indices par objectif, empreintes lumineuses et temps de blocage.
 - `js/son.js` : effets spatialisés, boucles, réverbération par lieu.
 - `js/zones/` : `route`, `place`, `maison`, `eglise`, `crypte`, `foret`, `antre` (contient aussi l'épilogue `aube`) et `menu`.

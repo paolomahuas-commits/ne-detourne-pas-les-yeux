@@ -37,7 +37,13 @@ const {chromium}=require('playwright');const RACINE=process.env.RACINE||'http://
   await bouton(5);await bouton(5);dit('RB change d’onglet',await focus()==='ong-Commandes',await focus());
   await vaSur('o-inverse');await bouton(0);dit('A coche une case',await E(()=>G.opt.inverse));await bouton(0);
   await vaSur('t-ag');await bouton(0);const att=await E(()=>!!G.reglages.fin);await bouton(1);dit('attente d’une touche annulée par B, réglages toujours ouverts',att&&await E(()=>!G.reglages.fin)&&await vis('reglages'));
+  await vaSur('m-la');await bouton(0);const at2=await E(()=>!!G.manette.attente&&document.getElementById('m-la').textContent!=='Y');await bouton(4);dit('bouton de la lampe changé : LB',at2&&await E(()=>G.opt.boutons.la===4&&document.getElementById('m-la').textContent==='LB'&&!G.manette.attente),await E(()=>JSON.stringify(G.opt.boutons)));
+  await vaSur('m-ag');await bouton(0);await bouton(2);dit('bouton déjà pris : les deux actions échangent',await E(()=>G.opt.boutons.ag===2&&G.opt.boutons.ob===0),await E(()=>JSON.stringify(G.opt.boutons)));
+  await vaSur('o-sensM');q=await E(()=>G.opt.sensM);await bouton(15);dit('sensibilité du regard à la manette',await E(()=>G.opt.sensM)>q);
   await bouton(1);await bouton(1);dit('B deux fois : retour au jeu',await E(()=>G.mode==='jeu')&&!await vis('pause'));
+  await image(.2);await E(()=>{window.N=0});q=await E(()=>G.J.lampe);await bouton(3);const y=await E(()=>G.J.lampe)===q;await bouton(4);dit('en jeu, LB allume la lampe et Y ne le fait plus',y&&await E(()=>G.J.lampe)!==q);
+  await bouton(0);const n0=await E(()=>N);await bouton(2);dit('en jeu, X agit et A ne le fait plus',n0===0&&await E(()=>N)===1);dit('le libellé affiché suit : X',await E(()=>G.tk('E')==='X'&&G.tk('F')==='LB'));
+  dit('les boutons choisis sont enregistrés',await E(()=>Object.values(localStorage).some(v=>/"boutons":\{[^}]*"la":4/.test(v))));await E(()=>{G.opt.boutons={};G.options('boutons')});
   await axe(1,-1);await image(.2);await E(()=>{BRANCHEE=false;dispatchEvent(new Event('gamepaddisconnected'))});await image(.2);dit('manette débranchée : pause',await E(()=>G.mode==='pause'&&!G.J.stick));await E(()=>{BRANCHEE=true;PAD.axes[1]=0});
   await p.keyboard.press('Escape');dit('le clavier reprend la main et ses libellés',await E(()=>!G.manette.actif&&G.tk('E')==='E'));
   await E(()=>{PAD.id='DualSense Wireless Controller (Vendor: 054c)'});await image();await bouton(13);dit('manette PlayStation : libellés ✕ △ R2',await E(()=>G.tk('E')==='✕'&&G.tk('F')==='△'&&G.tk('Espace')==='R2'));

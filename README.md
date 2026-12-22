@@ -42,7 +42,7 @@ Manette Xbox, PlayStation ou compatible, branchée ou appairée à l'ordinateur 
 | Pause | Menu | Options |
 | Menus : choisir / valider / revenir | Croix ou stick gauche / A / B | Croix ou stick gauche / ✕ / ○ |
 
-Les boutons de la manette ne se changent pas dans les réglages. Le navigateur peut exiger un premier clic ou une touche du clavier pour activer le son et le plein écran.
+Tous ces boutons se changent dans Réglages, onglet Commandes, comme les touches du clavier ; la sensibilité du regard à la manette s'y règle aussi. Le navigateur peut exiger un premier clic ou une touche du clavier pour activer le son et le plein écran.
 
 ## Langue
 

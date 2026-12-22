@@ -4,7 +4,9 @@ import {tr} from './langue.js';
 const $=i=>document.getElementById(i);
 const MORTE=.16,ECRANS=['reglages','commandes','parties','avert','fin','pause','menu'];
 const B={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,RETOUR:8,START:9,L3:10,HAUT:12,BAS:13,GAUCHE:14,DROITE:15};
-const NOMS={xbox:{ag:'A',la:'Y',ye:'RT',co:'LT',ob:'X',in:'RB',pa:'Menu',b:'B'},ps:{ag:'✕',la:'△',ye:'R2',co:'L2',ob:'□',in:'R1',pa:'Options',b:'○'}};
+// bouton d'origine de chaque action ; le joueur peut les changer dans les réglages
+export const BOUTONS={ag:B.A,la:B.Y,ye:B.RT,co:B.LT,ob:B.X,in:B.RB,pa:B.START};
+const CROIX=['Croix haut','Croix bas','Croix gauche','Croix droite'],NOMS={xbox:['A','B','X','Y','LB','RB','LT','RT','Affichage','Menu','LS','RS',...CROIX],ps:['✕','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3',...CROIX]};
 // zone morte ronde, puis réponse progressive pour viser finement
 function stick(x=0,y=0){const L=Math.hypot(x,y);if(L<MORTE)return[0,0,0];const k=Math.min(1,(L-MORTE)/(.95-MORTE));return[x/L*k,y/L*k,k]}
 export class Manette{
@@ -12,7 +14,10 @@ export class Manette{
     const autre=()=>{G.S?.reveille();this.utilise(false)};addEventListener('keydown',autre,true);addEventListener('mousedown',autre,true);
     addEventListener('mousemove',e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)>3)autre()},true);
     addEventListener('gamepaddisconnected',()=>{this.lache();this.av=[];if(this.actif&&this.G.mode==='jeu')this.G.pause();this.utilise(false)})}
-  nom(a){const n=NOMS[this.ps?'ps':'xbox'];return a==='bouger'?tr('Stick gauche'):n[a]}
+  nom(a){if(a==='bouger')return tr('Stick gauche');const n=NOMS[this.ps?'ps':'xbox'][this.bt(a)];return n?/^(Croix|Affichage)/.test(n)?tr(n):n:tr('Bouton {n}',{n:this.bt(a)+1})}
+  bt(a){return this.G.opt.boutons[a]??BOUTONS[a]}
+  // attribue un bouton ; l'action qui le possédait reçoit l'ancien en échange
+  mets(a,i){const T=this.G.opt.boutons,av=this.bt(a),pose=(k,v)=>{if(BOUTONS[k]===v)delete T[k];else T[k]=v};for(const k in BOUTONS)if(k!==a&&this.bt(k)===i)pose(k,av);pose(a,i)}
   // on passe du clavier à la manette, ou l'inverse : tous les libellés à l'écran sont refaits
   utilise(v){if(v===this.actif)return;this.actif=v;const G=this.G;document.body.classList.toggle('manette',v);if(!G.ui)return;G.ui.ci=null;G.ui.so=undefined;G.ui.commandes();if(!v)$('noteM').classList.remove('vis')}
   lire(){let L=[];try{L=navigator.getGamepads?.()||[]}catch{} // interdit dans certaines pages intégrées
@@ -25,23 +30,24 @@ export class Manette{
       // le navigateur ne débloque le son qu'après un clic ou une touche du clavier
       G.S.reveille();$('noteM').classList.toggle('vis',!!G.S.c&&G.S.c.state!=='running')}
     else if(G.S.c?.state==='running')$('noteM').classList.remove('vis');
+    if(this.attente){const i=o.findIndex((v,i)=>v&&!this.av[i]);this.av=o;if(i>=0)this.attente(i);return}
     if(!this.actif){this.av=o;J.stick=null;return}
-    J.stick=null;
+    J.stick=null;const Q=a=>neuf(this.bt(a)),l3=!Object.keys(BOUTONS).some(a=>this.bt(a)===B.L3),co=o[this.bt('co')]||l3&&o[B.L3],ye=o[this.bt('ye')];
     if(G.mode==='jeu'){
-      if(neuf(B.START)){this.lache();G.pause()}
+      if(Q('pa')){this.lache();G.pause()}
       else{
         if(gk){J.stick={x:gx,z:gy};if(J.cacheE&&gk>.5&&!this.pousse)G.ui.insiste()}
-        if(dk)J.tourne(dx*dk*1150*dt,dy*dk*800*dt);
-        this.tient('ShiftLeft',o[B.LT]||o[B.L3],G.opt.courir==='bascule',neuf(B.LT)||neuf(B.L3));
-        this.tient('Space',o[B.RT],G.opt.yeux==='bascule',neuf(B.RT));
-        if(neuf(B.A))J.agit();if(neuf(B.Y))J.bascule();if(neuf(B.RB))G.indices.demande();
-        if(neuf(B.X)){G.ui.rappel();const r=G.opt.repere;if(G.Z.balise&&r!=='jamais'||r==='tab')G.repere(8)}
+        if(dk){const s=(G.opt.sensM||1)/(G.opt.sens||1);J.tourne(dx*dk*1150*dt*s,dy*dk*800*dt*s)}
+        this.tient('ShiftLeft',co,G.opt.courir==='bascule',Q('co')||l3&&neuf(B.L3));
+        this.tient('Space',ye,G.opt.yeux==='bascule',Q('ye'));
+        if(Q('ag'))J.agit();if(Q('la'))J.bascule();if(Q('in'))G.indices.demande();
+        if(Q('ob')){G.ui.rappel();const r=G.opt.repere;if(G.Z.balise&&r!=='jamais'||r==='tab')G.repere(8)}
       }
     }else{
       // hors jeu, on relâche la course et les yeux dès que la gâchette remonte
-      if(!o[B.LT]&&!o[B.L3]&&this.tenu.ShiftLeft){J.t.delete('ShiftLeft');delete this.tenu.ShiftLeft}
-      if(!o[B.RT]&&this.tenu.Space){J.t.delete('Space');delete this.tenu.Space}
-      if(G.mode==='lecture'){if(neuf(B.A)||neuf(B.B))G.ui.ferme();else $('feuille').scrollTop+=(dy||gy)*700*dt}
+      if(!co&&this.tenu.ShiftLeft){J.t.delete('ShiftLeft');delete this.tenu.ShiftLeft}
+      if(!ye&&this.tenu.Space){J.t.delete('Space');delete this.tenu.Space}
+      if(G.mode==='lecture'){if(Q('ag')||neuf(B.A)||neuf(B.B))G.ui.ferme();else $('feuille').scrollTop+=(dy||gy)*700*dt}
       else if(G.mode==='recit'){if(neuf(B.A))G.passe=true}
       else this.menus(o,neuf,gx,gy,dy,dt);
     }
@@ -54,7 +60,7 @@ export class Manette{
   liste(id){const L=[...$(id).querySelectorAll('button,input,select'),...$('langues').children];
     return L.filter(e=>!e.disabled&&e.type!=='text'&&!e.closest('[hidden]')&&e.getClientRects().length&&!(e.getAttribute('role')==='tab'&&e.getAttribute('aria-selected')!=='true'))}
   menus(o,neuf,gx,gy,dy,dt){const G=this.G,id=this.ecran();if(!id)return;
-    if(neuf(B.START)&&G.mode==='pause'){G.reprend();return}
+    if(neuf(this.bt('pa'))&&G.mode==='pause'){G.reprend();return}
     if(neuf(B.B)){const R=G.reglages;if(R.fin)R.fin();else if(id==='fin')return;else if(G.retours[id])G.retours[id]();else if(id==='pause')G.reprend();return}
     const L=this.liste(id);if(!L.length)return;let e=document.activeElement,i=L.indexOf(e);
     const va=n=>{const c=L[(n+L.length)%L.length];c.focus();c.scrollIntoView({block:'nearest'})};

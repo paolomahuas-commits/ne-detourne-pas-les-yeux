@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ne détourne pas les yeux</title>
+<meta name="claude:search" content="Jeu d'horreur en 3D à la première personne, sur ordinateur, dans un village de montagne enneigé le soir de Noël. On explore avec une lampe torche, on lit des lettres, on se cache et on suit des bonhommes de neige qui bougent quand on ne les regarde pas. Environ 25 minutes, deux fins, en français.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:"IM Fell DW Pica";font-style:italic;font-weight:400;font-display:swap;src:url(assets/polices/im-fell-dw-pica-i.woff2) format("woff2"),url(https://fonts.gstatic.com/s/imfelldwpica/v16/2sDEZGRQotv9nbn2qSl0TxXVYNwNZjnXlis.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"IM Fell DW Pica";font-style:normal;font-weight:400;font-display:swap;src:url(assets/polices/im-fell-dw-pica.woff2) format("woff2"),url(https://fonts.gstatic.com/s/imfelldwpica/v16/2sDGZGRQotv9nbn2qSl0TxXVYNwNYwnV.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Reenie Beanie";font-style:normal;font-weight:400;font-display:swap;src:url(assets/polices/reenie-beanie.woff2) format("woff2"),url(https://fonts.gstatic.com/s/reeniebeanie/v22/z7NSdR76eDkaJKZJFkkjuvWxXPq1qw.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Spectral";font-style:italic;font-weight:400;font-display:swap;src:url(assets/polices/spectral-i.woff2) format("woff2"),url(https://fonts.gstatic.com/s/spectral/v15/rnCt-xNNww_2s0amA9M8onrmTA.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Spectral";font-style:normal;font-weight:400;font-display:swap;src:url(assets/polices/spectral.woff2) format("woff2"),url(https://fonts.gstatic.com/s/spectral/v15/rnCr-xNNww_2s0amA9M5kng.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Spectral";font-style:normal;font-weight:500;font-display:swap;src:url(assets/polices/spectral-500.woff2) format("woff2"),url(https://fonts.gstatic.com/s/spectral/v15/rnCs-xNNww_2s0amA9vKsW3BafY.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+[hidden]{display:none!important}#reglages.ecran,#commandes.ecran{background:rgba(4,6,10,.94)}#avert.ecran{background:rgba(4,6,10,.90)}
+:root{color-scheme:dark;--nuit:#05070b;--os:#e9e4d8;--gris:#9aa3b0;--sang:#a3161b;--titre:"IM Fell DW Pica",Georgia,serif;--texte:"Spectral",Georgia,serif}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;background:var(--nuit);color:var(--os);font:17px/1.5 var(--texte);overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ecran{position:fixed;inset:0;display:flex;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}.ecran.vis{opacity:1;visibility:visible;transition:opacity .7s}
+button{font:inherit;color:var(--os);background:none;border:0;cursor:pointer;min-height:44px;padding:6px 0;text-align:left}
+.choix button{display:block;font-size:24px;line-height:1.3;color:#c9c5bb;transition:color .15s,transform .15s}.choix button:hover,.choix button:focus-visible{color:#fff;transform:translateX(10px);outline:0}.choix button:focus-visible,.choix button:hover{text-shadow:0 0 22px #a3161b}
+button:focus-visible{outline:2px solid var(--sang);outline-offset:4px}
+#chargement{background:var(--nuit);flex-direction:column;justify-content:flex-end;padding:8vh 7vw;z-index:20}#chargement h1,#menu h1{font:400 clamp(40px,6.6vw,96px)/.98 var(--titre);margin:0;letter-spacing:-.01em;max-width:9em;text-wrap:balance}
+#rail{height:2px;background:#1c222c;margin:28px 0 12px}#barre{height:2px;width:0;background:var(--os);transition:width .2s}#etatc{color:var(--gris);margin:0;max-width:60ch}
+#menu{flex-direction:column;justify-content:space-between;padding:8vh 7vw;background:linear-gradient(90deg,rgba(3,5,8,.82),rgba(3,5,8,.25) 55%,transparent);z-index:5}
+#menu p{color:var(--gris);margin:18px 0 0;max-width:36ch}
+.panneau{align-items:center;justify-content:center;background:rgba(3,5,8,.86);z-index:12;padding:24px;overflow:auto}.panneau>div{width:min(560px,100%);margin:auto}.panneau h2{font:400 44px/1.05 var(--titre);margin:0 0 20px}
+.lig{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:11px 0;border-top:1px solid #1d242f}.lig label{flex:1}.lig input[type=range]{width:210px;accent-color:var(--sang);height:30px}.lig input[type=checkbox]{width:24px;height:24px;accent-color:var(--sang)}select{font:inherit;color:var(--os);background:#10151d;border:1px solid #2b3442;padding:8px 10px;min-height:44px}
+.lig kbd,kbd{font:500 15px/1 var(--texte);border:1px solid #6b7482;border-bottom-width:3px;border-radius:4px;padding:5px 9px;color:var(--os);background:rgba(10,14,20,.6);white-space:nowrap}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;text-shadow:0 1px 6px #000,0 0 2px #000}
+#pt{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(233,228,216,.38);transition:transform .15s,background .15s}#pt.act{transform:scale(2.2);background:var(--os)}
+#obj{position:absolute;left:4vw;top:5vh;max-width:min(420px,60vw);opacity:0;transition:opacity .8s}#obj.vis{opacity:1}#objt{font-size:19px;padding-left:16px;position:relative}#objt::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;background:var(--sang);transform:rotate(45deg)}
+.sous{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);width:min(860px,86vw);text-align:center;font-size:clamp(19px,1.7vw,26px);line-height:1.4;opacity:0;transition:opacity .25s;text-wrap:balance}.sous.vis{opacity:1}.sous.enfant{font-family:"Reenie Beanie",cursive;font-size:clamp(30px,2.9vw,46px);line-height:1.1;color:#cfe0f2}.sous.lui{font-style:italic;color:#d88a86}
+#inv{position:absolute;left:50%;top:56%;transform:translateX(-50%);opacity:0;transition:opacity .15s;white-space:nowrap}#inv.vis{opacity:1}#inv kbd{margin-right:9px}
+#aide{position:absolute;right:4vw;top:5vh;opacity:0;transition:opacity .6s;text-align:right;max-width:44vw}#aide.vis{opacity:1}#aide kbd{margin-right:9px}
+#souf{position:absolute;left:50%;bottom:5vh;width:220px;margin-left:-110px;opacity:0;transition:opacity .4s;text-align:center;font-size:15px;color:#c4cad3}#souf.vis{opacity:1}#souf div{height:3px;background:rgba(255,255,255,.16);margin-bottom:9px}#soufb{height:3px;background:#cfe0f2!important;transform-origin:left;margin:0!important}
+#carte{position:absolute;left:7vw;bottom:16vh;opacity:0;transition:opacity 1.4s}#carte.vis{opacity:1}#carten{color:var(--gris)}#cartet{font:400 clamp(40px,5vw,76px)/1.02 var(--titre)}
+#plein{position:fixed;inset:0;display:grid;place-content:center;text-align:center;font:400 clamp(25px,2.7vw,42px)/1.4 var(--titre);opacity:0;transition:opacity .7s;pointer-events:none;z-index:4;padding:0 6vw}#plein.vis{opacity:1}#plein.mort{color:#c9b9b4;font-style:italic}
+#lettre{align-items:center;justify-content:center;background:rgba(2,3,5,.74);z-index:8;padding:3vh 16px;transition-duration:.25s;flex-direction:column;gap:14px;cursor:pointer}
+.feuille{width:min(600px,94vw);max-height:80vh;overflow:auto;background:radial-gradient(120% 90% at 30% 10%,#d9cdb2,#bfae8c 70%,#9c8a68);color:#2a2118;padding:42px 46px;box-shadow:0 30px 90px #000;font:400 21px/1.5 var(--titre);transform:rotate(-.5deg)}.feuille h3{font:400 27px/1.15 var(--titre);margin:0 0 16px}.feuille h3:empty{display:none}.feuille p{margin:0 0 14px}#lsigne{text-align:right;font-style:italic}
+.feuille.enfant{font:400 37px/1.08 "Reenie Beanie",cursive;color:#1f2b4d;background:linear-gradient(#d9d6cb,#c6c2b4)}.feuille.enfant #lsigne{font-style:normal}.feuille.mur{background:linear-gradient(160deg,#1b1c1f,#0d0e10);color:#c9c0b2}
+.gros{font-size:20px}.av p{margin:0 0 16px}
+#noteS{display:none}#noteS.vis{display:block;color:var(--gris)}
+@media(max-width:900px){#petit{display:block!important}}
+@media(prefers-reduced-motion:reduce){.ecran,.choix button{transition-duration:.01s}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<canvas id="jeu" tabindex="-1" aria-label="Jeu en 3D"></canvas>
+<div id="hud"><div id="pt"></div><div id="obj"><div id="objt"></div></div><div id="inv"><kbd id="invk">E</kbd><span id="invt"></span></div><div id="aide"><kbd id="aidek"></kbd><span id="aidet"></span></div><div id="carte"><div id="carten"></div><div id="cartet"></div></div><div id="souf"><div><div id="soufb"></div></div>Espace : retenir son souffle</div><div id="sous" class="sous" role="status"></div></div>
+<div id="plein" role="status"></div>
+<div id="chargement" class="ecran vis"><h1>Ne détourne pas les yeux</h1><div id="rail"><div id="barre"></div></div><p id="etatc">La neige tombe sur Saint-Orvain…</p></div>
+<div id="menu" class="ecran"><div><h1>Ne détourne pas les yeux</h1><p>Le 24 décembre, à Saint-Orvain, les bonshommes de neige ont tous le même âge.</p></div>
+<div class="choix"><button id="bContinuer" hidden>Continuer</button><button id="bJouer">Nouvelle partie</button><button id="bCommandes">Commandes</button><button id="bReglages">Réglages</button><button id="bPlein">Plein écran</button><p id="petit" style="display:none">Ce jeu se joue sur ordinateur, avec un clavier et une souris.</p></div></div>
+<div id="avert" class="ecran panneau"><div class="av"><h2>Avant d’entrer</h2><p>Ce jeu contient des sursauts sonores, des lumières qui clignotent et l’histoire d’enfants disparus. Il s’adresse à un public averti.</p><p>Mettez un casque. Éteignez la lumière. Comptez environ 25 minutes ; la partie se sauvegarde seule.</p><div class="choix"><button id="bPret">Je suis prêt</button></div></div></div>
+<div id="lettre" class="ecran"><div id="feuille" class="feuille"><h3 id="ltitre"></h3><div id="ltexte"></div><div id="lsigne"></div></div><div><kbd>E</kbd> Reposer</div></div>
+<div id="pause" class="ecran panneau"><div><h2>Pause</h2><p id="pobj" class="gros"></p><div class="choix"><button id="bReprendre">Reprendre</button><button id="bReglages2">Réglages</button><button id="bPlein2">Plein écran</button><button id="bQuitter">Revenir au menu</button></div></div></div>
+<div id="fin" class="ecran panneau"><div><h2 id="fint"></h2><p id="fins" class="gros"></p><div class="choix"><button id="bRejouer">Revivre le dernier choix</button><button id="bMenuFin">Revenir au menu</button></div></div></div>
+<div id="reglages" class="ecran panneau"><div><h2>Réglages</h2>
+<div class="lig"><label for="oQual">Qualité de l’image</label><select id="oQual"><option value="bas">Légère</option><option value="moyen">Moyenne</option><option value="haut">Haute</option></select></div>
+<div class="lig"><label for="oLum">Luminosité</label><input id="oLum" type="range" min=".6" max="2" step=".05"></div><div class="lig"><label for="oVol">Volume</label><input id="oVol" type="range" min="0" max="1" step=".02"></div><div class="lig"><label for="oSens">Sensibilité de la souris</label><input id="oSens" type="range" min=".3" max="2.5" step=".05"></div>
+<div class="lig"><label for="oInv">Inverser l’axe vertical</label><input id="oInv" type="checkbox"></div><div class="lig"><label for="oBal">Balancement de la marche</label><input id="oBal" type="checkbox"></div><div class="lig"><label for="oSec">Tremblements de l’image</label><input id="oSec" type="checkbox"></div>
+<p id="noteS">La souris n’a pas pu être capturée ici. Ouvrez le jeu en plein écran pour tourner librement.</p><div class="choix"><button id="bFermeR">Fermer</button></div></div></div>
+<div id="commandes" class="ecran panneau"><div><h2>Commandes</h2><div class="lig"><span>Se déplacer</span><kbd>Z Q S D</kbd></div><div class="lig"><span>Regarder</span><kbd>Souris</kbd></div><div class="lig"><span>Courir</span><kbd>Maj</kbd></div><div class="lig"><span>Agir, lire, ouvrir, se cacher</span><kbd>E</kbd></div><div class="lig"><span>Lampe</span><kbd>F</kbd></div><div class="lig"><span>Retenir son souffle (caché)</span><kbd>Espace</kbd></div><div class="lig"><span>Revoir l’objectif</span><kbd>Tab</kbd></div><div class="lig"><span>Pause</span><kbd>Échap</kbd></div><div class="choix"><button id="bFermeC">Fermer</button></div></div></div>
+<script type="module" src="js/main.js"></script>
+<script>/* installation et mode hors ligne, sur GitHub Pages seulement */
+try{if(location.protocol==='https:'&&/\.github\.io$/.test(location.hostname)){for(const[r,h]of[['manifest','manifest.webmanifest'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)}if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){}</script>
+</body>
+</html>

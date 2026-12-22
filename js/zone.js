@@ -1,14 +1,19 @@
 // Base commune des lieux : collisions, sol, lignes de vue, chemins, déclencheurs, interactions.
 import * as T from 'three';
 import {Bat} from './construire.js';
-import {ciel,chute,Q,U} from './moteur.js';
+import {chute,Q,U} from './moteur.js';
+import {ciel} from './ciel.js';
+import {Traces} from './indices.js';
 const C4=4;
 export class Zone{
   constructor(G,etape){this.G=G;this.etape=etape||0;this.scene=new T.Scene();this.racine=new T.Group();this.scene.add(this.racine);this.colliders=[];this.mobiles=[];this.plates=[];this.inter=[];this.decl=[];this.caches=[];this.bonh=[];this.maj=[];this.flammes=[];this.navs={};this.surface=()=>'neige';this.limite=null;this.B=new Bat(this);this.scene.environment=G.M.env;this.scene.environmentIntensity=.5}
   base(){return 0}
   ambiance(o){this.scene.fog=new T.FogExp2(o.brume??0x0b1018,o.dens??.03);this.scene.background=new T.Color(o.brume??0x0b1018);const h=this.hemi=new T.HemisphereLight(o.ciel??0x35507a,o.sol??0x0c1018,o.amb??.5);this.scene.add(h);U.ambiance.value.set(o.ciel??0x35507a).multiplyScalar((o.amb??.5)*.55);
     if(o.lune!==0){const l=this.lune=new T.DirectionalLight(o.cLune??0x8fb0e8,o.lune??.7);this.dirLune=new T.Vector3(...(o.dir||[-.45,.42,-.6])).normalize();l.castShadow=true;l.shadow.mapSize.setScalar(Q.v.lune);const e=o.ombre??34,c=l.shadow.camera;c.left=c.bottom=-e;c.right=c.top=e;c.near=1;c.far=150;l.shadow.bias=-.0006;l.shadow.normalBias=.05;l.shadow.autoUpdate=false;l.shadow.needsUpdate=true;this.scene.add(l,l.target);this.suiviLune=new T.Vector3(1e5,0,0)}
-    if(o.dome!==0)this.scene.add(this.dome=ciel({horizon:o.brume??0x0b1018,zenith:o.zenith??0x020309,lune:o.dir||[-.45,.42,-.6],...(o.dome||{})}));if(o.neige)this.scene.add(this.chute=chute(Math.round(Q.v.flocons*(o.neige.n??1)),{brume:(o.dens??.03),...o.neige}));this.scene.environmentIntensity=this.envI=o.env??.5;h.userData.i=h.intensity}
+    if(o.dome!==0)this.scene.add(this.dome=ciel({horizon:o.brume??0x0b1018,lune:o.dir||[-.45,.42,-.6],...(o.dome||{})}));if(o.neige)this.scene.add(this.chute=chute(Math.round(Q.v.flocons*(o.neige.n??1)),{brume:(o.dens??.03),...o.neige}));this.regleNeige();this.scene.environmentIntensity=this.envI=o.env??.5;h.userData.i=h.intensity}
+  regleNeige(){const c=this.chute;if(c)c.geometry.setDrawRange(0,Math.round(c.geometry.attributes.position.count*this.G.opt.neige))}
+  // petites empreintes lumineuses vers un but : le plus fort des indices
+  montreChemin(b){const J=this.G.J,e=this.escalier,y0=J.p.y;if(!b)return false;let[x,z,h]=b;if(e&&Math.abs((h||0)-(y0>1.6?this.H:0))>1.3)[x,z]=y0>1.6?e.haut:e.bas;const c=this.chemin(J.p.x,J.p.z,x,z,e?(y0>1.6?this.H:0):0,.34);if(!c||c.length<2)return false;this.traces.lance(c,(a,b)=>this.sol(a,b,y0+.5),this.G.temps);return true}
   lampe(x,y,z,c,i,d=9,o={}){const l=new T.PointLight(c,i,d,o.dec??1.8);l.position.set(x,y,z);l.userData.i=i;l.userData.v=o.vacille||0;l.userData.p=Math.random()*50;if(o.ombre){l.castShadow=true;l.shadow.mapSize.setScalar(Q.niveau==='bas'?256:512);l.shadow.bias=-.004;l.shadow.normalBias=.03;l.shadow.camera.near=.08;l.shadow.autoUpdate=false;l.shadow.needsUpdate=true}this.scene.add(l);this.flammes.push(l);return l}
   ombresPoint(){for(const l of this.flammes)if(l.castShadow)l.shadow.needsUpdate=true}
   sol(x,z,y=1e3){let h=this.base(x,z);for(const p of this.plates){if(p.on===false)continue;const dx=x-p.x,dz=z-p.z,c=Math.cos(p.a||0),s=Math.sin(p.a||0),lx=dx*c-dz*s,lz=dx*s+dz*c;if(Math.abs(lx)<=p.hx&&Math.abs(lz)<=p.hz){const k=typeof p.h==='function'?p.h(lx,lz):p.h;if(k<=y+.6&&(k>h||p.force))h=k}}return h}
@@ -43,12 +48,15 @@ export class Zone{
   // yeux fermés un instant : un enfant apparaît plus loin sur le chemin et montre la direction
   guide(dt,dist=8.5){const G=this.G,J=G.J,S=G.S,V=(x,y,z)=>new T.Vector3(x,y,z);if(J.yeux>.95&&!J.cacheE){this.g0=(this.g0||0)+dt;if(this.g0>.85&&!this.gfait){this.gfait=true;const b=G.cible?.();if(b){const ch=this.chemin(J.p.x,J.p.z,b[0],b[1],0);if(ch){let r=dist,p=[J.p.x,J.p.z],n=null;for(let i=1;i<ch.length;i++){const L=Math.hypot(ch[i][0]-p[0],ch[i][1]-p[1]);if(L>=r){const t=r/L;n=ch[i];p=[p[0]+(ch[i][0]-p[0])*t,p[1]+(ch[i][1]-p[1])*t];break}r-=L;p=ch[i]}if(!n)n=b;const a=Math.atan2(n[0]-p[0],n[1]-p[1]);const g=this.gu;g.g.visible=true;g.tele(p[0]+Math.cos(a)*1.0,p[1]-Math.sin(a)*1.0);g.ry=g.aFace();g.pointe(n[0]+Math.sin(a)*6,n[1]+Math.cos(a)*6);g.applique();S.joue('glisse',{p:g.p.clone(),v:1,ref:4});S.joue('murmure',{p:g.p.clone().setY(g.p.y+1.3),v:1,ref:4});this.tVers=a}}}}else if(J.yeux<.4){this.g0=0;this.gfait=false}}
   vent(n='vent',v=.5){this.ventV=v;this.venth=this.G.boucles.vent=this.G.S.boucle(n,{v,bus:'amb'});return this.venth}
-  pret(){if(this.chute&&this.boites)this.chute.boites(this.boites);this.B.fin(this.morceaux||0);this.grille()}
-  maj_(dt,t){for(const f of this.maj)f(dt,t);for(const l of this.flammes)if(l.userData.v){const p=l.userData.p+t;l.intensity=l.userData.i*(1-l.userData.v*(.35+.35*Math.sin(p*11.3)*Math.sin(p*7.1+1)+.3*Math.sin(p*23.7)))}
+  pret(){this.traces=new Traces();this.scene.add(this.traces.m);if(this.chute&&this.boites)this.chute.boites(this.boites);this.B.fin(this.morceaux||0);this.grille()}
+  maj_(dt,t){for(const f of this.maj)f(dt,t);const cal=this.G.opt.clign?.22:1;for(const l of this.flammes)if(l.userData.v){const p=l.userData.p+t;l.intensity=l.userData.i*(1-l.userData.v*cal*(.35+.35*Math.sin(p*11.3)*Math.sin(p*7.1+1)+.3*Math.sin(p*23.7)))}
     const J=this.G.J.p;for(const d of this.decl)if(d.on&&Math.hypot(J.x-d.x,J.z-d.z)<d.r&&(d.y===undefined||Math.abs(J.y-d.y)<1.2)&&(!d.si||d.si())){if(!d.multi)d.on=false;d.fn()}
     if(this.lune){const l=this.lune;if(Math.hypot(J.x-this.suiviLune.x,J.z-this.suiviLune.z)>4||this.ombreSale){this.suiviLune.copy(J);l.target.position.copy(J);l.position.copy(J).addScaledVector(this.dirLune,75);l.target.updateMatrixWorld();l.shadow.needsUpdate=true;this.ombreSale=false}}
     if(this.boites){const b=this.boites.some(b=>J.x>b[0]&&J.x<b[2]&&J.z>b[1]&&J.z<b[3]&&J.y<b[4]);this.ded=(this.ded??(b?1:0))+((b?1:0)-(this.ded??0))*Math.min(1,dt*3);this.dedans=b;this.hemi.intensity=this.hemi.userData.i*(1-.62*this.ded);this.scene.environmentIntensity=this.envI*(1-.5*this.ded);this.venth?.vol(this.ventV*(1-.72*this.ded))}
     if(this.lod&&(this.tl=(this.tl||0)-dt)<=0){this.tl=.3;const k={bas:6,moyen:13,haut:24}[Q.niveau];for(const l of this.lod){const d=Math.hypot(J.x-l.x,J.z-l.z)-l.r,p=d<k;l.A.visible=p;l.A2.visible=!p;l.A2.castShadow=d<30;l.B.castShadow=d<30}}
-    if(this.dome)this.dome.position.copy(this.G.M.cam.position);this.update?.(dt,t)}
+    this.majCiel(dt);this.update?.(dt,t)}
+  // une étoile filante de temps en temps, dans la partie du ciel que le joueur regarde
+  majCiel(dt){const D=this.dome,G=this.G,J=G.J;if(!D?.maj)return;D.maj(dt);if(this.dedans)return;this.tMet=(this.tMet??5+Math.random()*7)-dt;if(this.tMet>0)return;this.tMet=11+Math.random()*24;const fort=Math.random()<.22,d=D.file(J.avant,fort);if(Math.random()<.18)G.attend(.4).then(()=>D.file(J.avant));
+    const C=this.col,E=G.etat;if(d&&this.voeu&&!E.voeu&&G.mode==='jeu'&&d.dot(J.avant)>.80&&!G._dit&&!G._dits.length&&!J.cacheE&&G.peur<.3&&(!C||C.etat==='absent')){E.voeu=1;G.dit('Une étoile filante. Élise aurait déjà fait son vœu.')}}
   dispose(){this.mort=true;this.scene.traverse(o=>{if(o.geometry&&!o.userData.garde&&!o.isSkinnedMesh&&o.name!=='')o.geometry.dispose?.()});this.lune?.shadow.map?.dispose()}
 }

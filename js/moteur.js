@@ -10,7 +10,7 @@ const LM=new T.LoadingManager();let nTex=0;LM.onStart=()=>nTex=1;LM.onLoad=()=>n
 const tl=new T.TextureLoader(LM),cache={};let aniso=4;
 export function texture(n,srgb,rep=true){const k=n+srgb;if(cache[k])return cache[k];const t=cache[k]=tl.load('assets/tex/'+n,()=>{},undefined,()=>console.warn('texture absente',n));
   if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;if(srgb)t.colorSpace=T.SRGBColorSpace;return t}
-const BRUIT=`
+export const BRUIT=`
 float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float vn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 // options : givre (neige déposée), tri (triplanaire en repère objet), brillant (scintillement), vent, delave (variation à grande échelle)
@@ -63,15 +63,6 @@ export const matModele={
   ecorce:habille(new T.MeshStandardMaterial({vertexColors:true,roughness:.95}),{tri:'ecorce',triE:.9,triF:.9,givre:.6}),
   carrosserie:habille(new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.35}),{givre:1}),verre:habille(new T.MeshStandardMaterial({color:0x05070a,roughness:.06}),{givre:.9}),
   pieces:habille(new T.MeshStandardMaterial({vertexColors:true,roughness:.6}),{givre:.8}),phares:new T.MeshStandardMaterial({color:0xcfd2cc,emissive:0xffdca0,emissiveIntensity:0,roughness:.2}),feux:new T.MeshStandardMaterial({color:0x5a0707,emissive:0xff1a08,emissiveIntensity:0,roughness:.3})};
-// ---------------------------------------------------------------- ciel
-export function ciel(o={}){const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{uT:U.temps,h:{value:new T.Color(o.horizon??0x0b1018)},z:{value:new T.Color(o.zenith??0x020309)},l:{value:new T.Vector3(...(o.lune||[-.45,.42,-.6])).normalize()},n:{value:o.nuages??.6},e:{value:o.etoiles??1},g:{value:new T.Color(o.halo??0x5a6f92)},gl:{value:o.disque??1}},
-  vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
-  fragmentShader:`varying vec3 d;uniform float uT,n,e,gl;uniform vec3 h,z,l,g;${BRUIT}
-  void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(h,z,pow(smoothstep(0.,.75,y),.7));vec2 p=v.xz/(v.y+.18);float f=vn3(vec3(p*1.3+uT*.012,uT*.01))*.5+vn3(vec3(p*2.9+uT*.02,3.))*.3+vn3(vec3(p*6.1,7.))*.2;float nu=smoothstep(.42,.75,f)*n;
-   float m=max(dot(v,l),0.);float st=step(.9972,h31(floor(v*190.)))*h31(floor(v*190.)+3.)*e*smoothstep(.08,.4,y);c+=st*(1.-nu)*.55;
-   float di=smoothstep(.99945,.99962,m)*gl;c=mix(c,g*(.10+.55*pow(m,7.))*.55,nu*smoothstep(0.,.22,y));c+=g*(pow(m,900.)*.9+pow(m,60.)*.22+pow(m,9.)*.05)*(1.-.45*nu);c+=vec3(1.5,1.55,1.5)*di*(.75+.25*vn3(v*60.))*(1.-.8*nu);
-   gl_FragColor=vec4(mix(c,h,smoothstep(.10,-.02,v.y)),1.);}`});
-  const s=new T.Mesh(new T.SphereGeometry(400,32,20),m);s.frustumCulled=false;s.renderOrder=-10;return s}
 // ---------------------------------------------------------------- neige
 export function chute(n,o={}){const L=o.taille||26,g=new T.BufferGeometry(),p=new Float32Array(n*3),r=new Float32Array(n);for(let i=0;i<n;i++){p[i*3]=Math.random()*L;p[i*3+1]=Math.random()*L;p[i*3+2]=Math.random()*L;r[i]=Math.random()}
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('r',new T.BufferAttribute(r,1));
@@ -89,7 +80,7 @@ export class Moteur{
     const R=this.R=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});aniso=Math.min(8,R.capabilities.getMaxAnisotropy());
     R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.NoToneMapping;R.outputColorSpace=T.LinearSRGBColorSpace;R.info.autoReset=false;
     this.cam=new T.PerspectiveCamera(68,1,.06,420);this.quad=new T.Mesh(new T.PlaneGeometry(2,2));this.qs=new T.Scene();this.quad.frustumCulled=false;this.qs.add(this.quad);this.qc=new T.Camera();
-    this.fx={paupiere:0,peur:0,noir:1,vignette:0,flou:0,satur:1,rouge:0,expo:1,lumi:1,secousse:0};
+    this.regl={contraste:1,style:0,grain:1,halo:1,aberr:1,deform:1};this.fx={paupiere:0,peur:0,noir:1,vignette:0,flou:0,satur:1,rouge:0,expo:1,lumi:1,secousse:0};
     const sm=(fs,u)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:'varying vec2 u;\n'+fs,uniforms:u,depthTest:false,depthWrite:false});
     this.mBas=sm(`uniform sampler2D t;uniform vec2 p;uniform float s;void main(){vec3 c=texture2D(t,u).rgb*4.;c+=texture2D(t,u+p).rgb+texture2D(t,u-p).rgb+texture2D(t,u+vec2(p.x,-p.y)).rgb+texture2D(t,u+vec2(-p.x,p.y)).rgb;c/=8.;c=min(c,vec3(40.));if(s>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(s*.5,s*2.2,l);}gl_FragColor=vec4(c,1.);}`,{t:{value:null},p:{value:new T.Vector2()},s:{value:0}});
     this.mHaut=sm(`uniform sampler2D t,b;uniform vec2 p;void main(){vec3 c=vec3(0.);c+=texture2D(t,u+vec2(-2.,0.)*p).rgb+texture2D(t,u+vec2(2.,0.)*p).rgb+texture2D(t,u+vec2(0.,2.)*p).rgb+texture2D(t,u+vec2(0.,-2.)*p).rgb;c+=2.*(texture2D(t,u+p).rgb+texture2D(t,u-p).rgb+texture2D(t,u+vec2(p.x,-p.y)).rgb+texture2D(t,u+vec2(-p.x,p.y)).rgb);gl_FragColor=vec4(c/12.*.85+texture2D(b,u).rgb,1.);}`,{t:{value:null},b:{value:null},p:{value:new T.Vector2()}});
@@ -99,19 +90,28 @@ export class Moteur{
       void main(){vec3 P=vp(u);float D=-P.z;if(D>38.){gl_FragColor=vec4(1.);return;}vec3 X=vp(u+vec2(p.x,0.))-P,X2=P-vp(u-vec2(p.x,0.)),Y=vp(u+vec2(0.,p.y))-P,Y2=P-vp(u-vec2(0.,p.y));vec3 N=normalize(cross(abs(X.z)<abs(X2.z)?X:X2,abs(Y.z)<abs(Y2.z)?Y:Y2));
        float an=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283,o=0.;for(int i=0;i<12;i++){float k=(float(i)+.5)/12.,a=an+float(i)*2.4;vec2 q=u+vec2(cos(a),sin(a)*asp)*sqrt(k)*.55*.5/max(D,.5);vec3 S=vp(q)-P;float l=length(S);o+=max(0.,dot(S/max(l,.001),N)-.12)*smoothstep(.75,.08,l);}
        gl_FragColor=vec4(vec3(clamp(1.-o/12.*2.3,0.,1.)),1.);}`,{z:{value:null},p:{value:new T.Vector2()},ip:{value:new T.Matrix4()},nr:{value:.1},fr:{value:400},asp:{value:1.7}});
-    this.mFin=sm(`uniform sampler2D t,b,ao;uniform vec2 res;uniform float T_,pau,peur,noir,vig,flou,sat,rouge,expo,lumi,aoF,bF,pur;
+    this.mFin=sm(`uniform sampler2D t,b,ao;uniform vec2 res;uniform float T_,pau,peur,noir,vig,flou,sat,rouge,expo,lumi,aoF,bF,pur,con,gra,abe;uniform int sty;
       float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       vec3 aces(vec3 v){mat3 a=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),c=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);v=a*v;v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081);return clamp(c*v,0.,1.);}
-      void main(){vec2 q=u,c=q-.5;q+=c*peur*.012*sin(T_*7.3)*dot(c,c)*4.;float ca=.0012+peur*.0055;vec2 e=c*dot(c,c)*ca*4.;vec3 k;
+      void main(){vec2 q=u,c=q-.5;q+=c*peur*.012*sin(T_*7.3)*dot(c,c)*4.;float ca=(.0012+peur*.0055)*abe;
+       if(sty==1){float f=floor(T_*16.);q+=vec2(h(vec2(f,2.))-.5,h(vec2(f,5.))-.5)*vec2(.0009,.0022);}
+       else if(sty==2){q.x+=.0011*(h(vec2(floor(u.y*240.),floor(T_*24.)))-.5);q.x+=.006*smoothstep(.035,.0,abs(fract(u.y+T_*.06)-.5))*(h(vec2(floor(u.y*300.),floor(T_*30.)))-.3);ca+=.0045;}vec2 e=c*dot(c,c)*ca*4.;vec3 k;
        if(flou>.01){k=vec3(0.);float w=0.;for(int i=0;i<14;i++){float a=float(i)*2.4,r=sqrt(float(i)/14.)*flou*.012;k+=texture2D(t,q+vec2(cos(a),sin(a)*res.x/res.y)*r).rgb;w+=1.;}k/=w;}else k=vec3(texture2D(t,q+e).r,texture2D(t,q).g,texture2D(t,q-e).b);
        if(aoF>0.){float o=0.;vec2 px=2./res;for(int y=0;y<4;y++)for(int x=0;x<4;x++)o+=texture2D(ao,q+(vec2(x,y)-1.5)*px).r;k*=mix(1.,o/16.,aoF);}
        k+=texture2D(b,q).rgb*bF;k*=expo*lumi;k=aces(k*1.55);
        float l=dot(k,vec3(.2126,.7152,.0722));k=mix(vec3(l),k,sat*.92);k=mix(k,k*vec3(.90,1.,1.10)+vec3(.0,.002,.006),(1.-smoothstep(0.,.4,l))*.75*(1.-pur));k=max(k-pur*.0016,0.);k=mix(k,vec3(l*1.1,l*.12,l*.08),rouge);
-       k=pow(k,vec3(1./2.2));k*=1.-smoothstep(.30,.98,length(c*vec2(1.05,.98)))*(.62+vig*.7);
-       float g=h(gl_FragCoord.xy+fract(T_*7.13)*311.)-.5;k+=g*(.045+peur*.05)*(1.1-l)*mix(1.,smoothstep(.004,.05,l),pur);
+       k=pow(k,vec3(1./2.2));k=clamp((k-.20)*con+.20,0.,1.);
+       if(sty>0){float s=dot(k,vec3(.30,.59,.11));
+        if(sty==1){float f=floor(T_*16.);k=mix(k,vec3(s)*vec3(1.12,.97,.74),.88);k*=.92+.10*h(vec2(f,3.));k+=.10*step(.70,h(vec2(f,9.)))*smoothstep(.0011,.0,abs(u.x-h(vec2(f,1.))-.002*sin(u.y*40.)));k*=1.-.7*step(.99945,h(floor(u*vec2(150.,84.))+f*7.));k*=1.-smoothstep(.42,.78,length(c*vec2(1.10,1.02)))*.75;}
+        else if(sty==2){k=mix(vec3(s),k,.62)*vec3(.95,1.04,1.01)+.012;k*=.93+.07*sin(u.y*res.y*1.9);k+=.05*smoothstep(.03,.0,abs(fract(u.y+T_*.06)-.5))*h(vec2(floor(u.x*200.),floor(T_*30.)));}
+        else if(sty==3)k=vec3(clamp((s-.20)*1.14+.20,0.,1.));
+        else if(sty==4)k=mix(vec3(s),k,.42)*vec3(.80,.97,1.24);
+        else if(sty==5)k=mix(vec3(s)*.98,k*vec3(1.18,.9,.9),smoothstep(.035,.13,k.r-max(k.g,k.b)*1.12));}
+       k*=1.-smoothstep(.30,.98,length(c*vec2(1.05,.98)))*(.62+vig*.7);
+       float g=h(gl_FragCoord.xy+fract(T_*7.13)*311.)-.5;k+=g*(.045+peur*.05)*gra*(1.1-l)*mix(1.,smoothstep(.004,.05,l),pur);
        if(pau>.001){float w=.5-.5*pau;float cy=abs(q.y-.5+.03*(1.-pau))+.16*pau*c.x*c.x*4.*(1.-pau*.6);float li=smoothstep(w+.015,w-.07*(1.2-pau),cy);vec3 f=vec3(.020,.004,.004)*(.5+n2(c*vec2(5.,4.)+T_*.35)*1.1+.8*n2(c*22.+T_))*(1.-dot(c,c)*1.6);k=mix(f+g*.02,k,li*(1.-smoothstep(.93,1.,pau)));}
-       gl_FragColor=vec4(k*noir,1.);}`,{t:{value:null},b:{value:null},ao:{value:null},res:{value:new T.Vector2()},T_:{value:0},pau:{value:0},peur:{value:0},noir:{value:1},vig:{value:0},flou:{value:0},sat:{value:1},rouge:{value:0},expo:{value:1},lumi:{value:1},aoF:{value:0},bF:{value:.16},pur:{value:0}});
+       gl_FragColor=vec4(k*noir,1.);}`,{t:{value:null},b:{value:null},ao:{value:null},res:{value:new T.Vector2()},T_:{value:0},pau:{value:0},peur:{value:0},noir:{value:1},vig:{value:0},flou:{value:0},sat:{value:1},rouge:{value:0},expo:{value:1},lumi:{value:1},aoF:{value:0},bF:{value:.16},pur:{value:0},con:{value:1},gra:{value:1},abe:{value:1},sty:{value:0}});
     this.env=this.environnement()}
   environnement(){const s=new T.Scene(),b=(c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);s.add(m)};b(new T.Color(.02,.03,.05),0,0,0,20,12,20);b(new T.Color(.9,1.15,1.6),-6,4.5,-5,3,2.5,.1);b(new T.Color(.5,.35,.2),6,1.5,5,1.2,1.6,.1);b(new T.Color(.12,.16,.24),0,5.8,0,9,.1,9);
     const p=new T.PMREMGenerator(this.R),t=p.fromScene(s,.05).texture;p.dispose();return t}
@@ -127,5 +127,5 @@ export class Moteur{
     const b=this.mBas.uniforms;let src=this.rt;this.ch.forEach((c,i)=>{b.t.value=src.texture;b.p.value.set(1/src.width,1/src.height);b.s.value=i?0:.55;this.passe(this.mBas,c);src=c});
     const h=this.mHaut.uniforms;for(let i=this.up.length-1;i>=0;i--){h.t.value=src.texture;h.b.value=this.ch[i].texture;h.p.value.set(.5/src.width,.5/src.height);this.passe(this.mHaut,this.up[i]);src=this.up[i]}
     if(this.ra){const a=this.mAO.uniforms;a.z.value=this.rt.depthTexture;a.p.value.set(1/this.W,1/this.H);a.ip.value.copy(this.cam.projectionMatrixInverse);a.nr.value=this.cam.near;a.fr.value=this.cam.far;a.asp.value=this.W/this.H;this.passe(this.mAO,this.ra);F.ao.value=this.ra.texture}
-    F.aoF.value=this.ra?.85:0;F.t.value=this.rt.texture;F.b.value=src.texture;F.res.value.set(this.W,this.H);F.T_.value=t%97;F.pau.value=f.paupiere;F.peur.value=f.peur;F.noir.value=f.noir;F.vig.value=f.vignette;F.flou.value=f.flou;F.sat.value=f.satur;F.rouge.value=f.rouge;F.expo.value=f.expo;F.lumi.value=f.lumi;F.pur.value=f.pur||0;this.passe(this.mFin,null)}
+    F.aoF.value=this.ra?.85:0;F.t.value=this.rt.texture;F.b.value=src.texture;F.res.value.set(this.W,this.H);F.T_.value=t%97;F.pau.value=f.paupiere;F.peur.value=f.peur*this.regl.deform;F.con.value=this.regl.contraste;F.gra.value=this.regl.grain;F.abe.value=this.regl.aberr;F.bF.value=.16*this.regl.halo;F.sty.value=this.regl.style;F.noir.value=f.noir;F.vig.value=f.vignette;F.flou.value=f.flou;F.sat.value=f.satur;F.rouge.value=f.rouge;F.expo.value=f.expo;F.lumi.value=f.lumi;F.pur.value=f.pur||0;this.passe(this.mFin,null)}
 }

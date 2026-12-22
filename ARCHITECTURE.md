@@ -21,7 +21,7 @@ Jeu d'horreur 3D à la première personne. Site statique, modules ES sans compil
 - `assets/` : `models` (GLB), `tex` (couleur `_c`, relief `_n`, rugosité et occlusion `_a`), `snd` (MP3), `polices`.
 - `outils/` : générateurs Python (Blender et numpy) des personnages, de la nature, des sons et des premières textures. Attention : `textures.py` écraserait les textures photographiques actuelles.
 - `js/dessins.js` : dessins d'enfants et pages manuscrites ; les mêmes servent dans le décor (`feuille`, `livre`) et à l'écran de lecture (`dessin` dans `G.lit`).
-- `tests/` : `verif.js` (vérification complète), `rendu.js` (textes vides ou enfouis, blocages d'image), `menus.js` (parties, code, réglages, touches, langue) et `robot.js` (joueur automatique).
+- `tests/` : `verif.js` (vérification complète), `rendu.js` (textes vides ou enfouis, blocages d'image), `cachettes.js` (vue depuis chaque cachette), `menus.js` (parties, code, réglages, touches, langue) et `robot.js` (joueur automatique).
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` : installation et mode hors ligne, activés seulement sur github.io.
 
 ## Fonctionnement
@@ -44,6 +44,8 @@ Jeu d'horreur 3D à la première personne. Site statique, modules ES sans compil
 `node tests/verif.js` (nécessite Node et Playwright avec Chromium) : démarre un serveur local, joue une partie complète vers chacune des deux fins, la première en français et la seconde en anglais, avec de vraies captures. Doit finir par « Tout est bon ».
 
 `node tests/rendu.js` contrôle chaque chapitre : textes peints visibles et aucun matériau recompilé en cours de jeu. Doit finir par « Rendu correct ».
+
+`node tests/cachettes.js` entre dans chaque cachette, à plusieurs moments du récit, et mesure ce que l'on y voit. Doit finir par « Cachettes lisibles ». Une cachette se règle dans sa zone avec `clair` (intensité de la lueur) et `halo` (distance de la lueur devant les portes).
 
 `node tests/menus.js` rejoue l'accueil, les sauvegardes, le code de reprise, les réglages et la langue. Doit finir par « Menus corrects ».
 

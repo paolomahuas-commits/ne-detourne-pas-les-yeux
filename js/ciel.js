@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {U,Q,BRUIT,texture} from './moteur.js';
 let catalogue=null; // x, y, z équatoriaux, magnitude, indice de couleur (entiers 16 bits)
-export async function chargeCiel(){try{const r=await fetch('assets/tex/etoiles.bin');if(!r.ok)throw Error(r.status);catalogue=new DataView(await r.arrayBuffer())}catch(e){console.warn('étoiles absentes',e.message)}}
+export async function chargeCiel(){try{const r=await fetch('assets/tex/etoiles.json');if(!r.ok)throw Error(r.status);catalogue=new DataView(Uint8Array.from(atob(await r.json()),c=>c.charCodeAt(0)).buffer)}catch(e){console.warn('étoiles absentes',e.message)}}
 // Fonctions communes : les étoiles et les étoiles filantes passent derrière les mêmes nuages et les mêmes crêtes que le fond.
 const COMMUN=BRUIT+`
 uniform float uT,n,mo,vo;uniform vec3 l;

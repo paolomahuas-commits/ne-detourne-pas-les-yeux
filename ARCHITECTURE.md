@@ -10,7 +10,7 @@ Jeu d'horreur 3D à la première personne. Site statique, modules ES sans compil
 - `js/zone.js` : classe commune des lieux (collisions, sol, chemins, interactions `use`, déclencheurs `quand`, cachettes, guide).
 - `js/joueur.js` : déplacement, regard, lampe, souffle, yeux fermés, cachettes.
 - `js/acteurs.js` : `Bonhomme` (bouge quand il n'est pas regardé) et `Collecteur` (patrouille, enquête, poursuite, capture).
-- `js/ciel.js` : voûte du ciel (dégradé, Voie lactée, Lune texturée, nuages, montagnes), étoiles réelles (`assets/tex/etoiles.bin` : 5 entiers de 16 bits par étoile) et étoiles filantes.
+- `js/ciel.js` : voûte du ciel (dégradé, Voie lactée, Lune texturée, nuages, montagnes), étoiles réelles (`assets/tex/etoiles.json` : en base64, 5 entiers de 16 bits par étoile) et étoiles filantes.
 - `js/langue.js` et `js/langue_en.js` : traduction. La phrase française du code sert de clé ; `tr()` la remplace. Les phrases à nombre variable passent par `MOTIFS`.
 - `js/parties.js` : liste des parties, code de reprise (`code`, `decode`), copie privée dans la base de l'artefact Claude quand elle existe.
 - `js/reglages.js` : tous les réglages dans un tableau (`DEF`, onglets) ; `G.applique()` dans `main.js` les met en œuvre.

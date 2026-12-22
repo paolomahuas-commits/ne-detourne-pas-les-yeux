@@ -5,14 +5,14 @@ import {DIFF} from './reglages.js';
 import {tr,langue} from './langue.js';
 const $=i=>document.getElementById(i);const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const el=(b,c,t)=>{const e=document.createElement(b);if(c)e.className=c;if(t!==undefined)e.textContent=t;return e};
-const maj=t=>t[0].toUpperCase()+t.slice(1),MENUS=['menu','avert','parties','pause','fin','reglages','commandes'];
+const maj=t=>t[0].toUpperCase()+t.slice(1),insec=t=>t.replace(/\((\d) (sur|of) (\d)\)$/,'($1\u00a0$2\u00a0$3)'),MENUS=['menu','avert','parties','pause','fin','reglages','commandes'];
 // sons décrits pour qui joue sans le son ; les pas du joueur n'en font pas partie
 const SONS={grelots:'Clochettes',cri:'Hurlement',coups:'Coups sourds',murmure:'Murmures d’enfants',fredonne:'Une enfant fredonne',souffle_lui:'Respiration rauque',porte_claque:'Une porte claque',racle:'Raclement',craque:'Craquement',glisse:'Un glissement dans la neige',pas_lui:'Pas lourds',cloche1:'Cloche',cloche2:'Cloche',cloche3:'Cloche',boite:'Boîte à musique',hautparleur:'Musique de Noël déformée',etincelle:'Étincelles'};
 export class UI{
   constructor(G){this.G=G;this.file=[];this.vS={}}
   prog(p,t){$('barre').style.width=(p*100).toFixed(0)+'%';if(t)$('etatc').textContent=t}
   sous(t,cl=''){const e=$('sous');if(!this.G.opt.sst)t='';e.className='sous '+cl+(t?' vis':'');if(t)e.textContent=t}
-  objectif(t){const e=$('obj');if(!t){e.classList.remove('vis');return}$('objt').textContent=tr(t);$('pobj').textContent=tr(t);this.voitObj(9)}
+  objectif(t){const e=$('obj');if(!t){e.classList.remove('vis');return}$('objt').textContent=$('pobj').textContent=insec(tr(t));this.voitObj(9)}
   voitObj(d){const e=$('obj');e.classList.add('vis');clearTimeout(this.to);this.to=setTimeout(()=>{if(!this.G.opt.objFixe)e.classList.remove('vis')},d*1000)}
   rappel(){if($('objt').textContent)this.voitObj(5)}
   invite(k,t){const e=$('inv');const c=k?k+'|'+t:'';if(c===this.ci)return;this.ci=c;e.classList.toggle('vis',!!k);if(k){$('invk').textContent=this.G.tk(k);$('invt').textContent=tr(t)}}
@@ -41,7 +41,7 @@ export class UI{
   apparence(o){const h=$('hud');h.style.setProperty('--st',o.sstT);$('sous').dataset.f=o.sstF;if(!o.sst)this.sous('');document.body.classList.toggle('lisible',o.lisible);document.body.classList.toggle('cam',o.style==='camescope');if(o.objFixe&&this.G.but)this.voitObj(9);if(!o.compteur)this.ips(0);this.ci=null}
   // --- langue : deux drapeaux en haut à droite de tous les menus
   drapeaux(){for(const b of $('langues').children)b.onclick=()=>{this.G.opt.langue=b.lang;this.G.options('langue')}}
-  langue(){for(const b of $('langues').children)b.setAttribute('aria-pressed',b.lang===langue());const G=this.G;this.ci=this.pv=null;if(G.but){$('objt').textContent=tr(G.but);$('pobj').textContent=tr(G.but)}this.commandes();this.accueil();this.difficultes(document.querySelector('#nListe input:checked')?.value||G.opt.diff);if(G.mode==='pause')this.pause();if(G.finT){$('fint').textContent=tr(G.finT[0]);$('fins').textContent=tr(G.finT[1])}this.so=undefined;$('rec').firstElementChild.textContent=langue()==='en'?'REC':'ENR'}
+  langue(){for(const b of $('langues').children)b.setAttribute('aria-pressed',b.lang===langue());const G=this.G;this.ci=this.pv=null;if(G.but){$('objt').textContent=$('pobj').textContent=insec(tr(G.but))}this.commandes();this.accueil();this.difficultes(document.querySelector('#nListe input:checked')?.value||G.opt.diff);if(G.mode==='pause')this.pause();if(G.finT){$('fint').textContent=tr(G.finT[0]);$('fins').textContent=tr(G.finT[1])}this.so=undefined;$('rec').firstElementChild.textContent=langue()==='en'?'REC':'ENR'}
   // --- parties
   boutonCode(p){const b=el('button','code');b.type='button';const c=code(p),s=el('span','',c);b.append(tr('Code de reprise :')+' ',s);b.title=tr('Copier le code');b.setAttribute('aria-label',tr('Copier le code')+' '+c);b.onclick=()=>{const fait=t=>{b.lastChild.textContent=c+t;clearTimeout(b.t);b.t=setTimeout(()=>b.lastChild.textContent=c,2200)};const secours=()=>{const r=document.createRange();r.selectNodeContents(s);const q=getSelection();q.removeAllRanges();q.addRange(r);fait('  '+tr('sélectionné'))};try{navigator.clipboard.writeText(c).then(()=>fait('  '+tr('copié')),secours)}catch{secours()}};return b}
   accueil(){const P=this.G.parties,d=P.derniere();$('bContinuer').hidden=!d;if(d)$('cSous').textContent=`${nomP(d)}. ${chapitre(d)}. ${maj(ilYA(d.maj))}.`;this.parties()}
